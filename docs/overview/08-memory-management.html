@@ -116,6 +116,7 @@ end</code></pre>
 <p>Here both <code>name</code> and <code>nums</code> are allocated in <code>main</code>'s local region.</p>
 <p>The local region is created at function entry, and destroyed at each return point of the function. Because of that, we cannot return locally allocated values from a function.</p>
 <p>We can pass the local region to another function as an argument referred to as <code>_</code>.</p>
+<p>Region handles (<code>_</code>, a <code>Region</code> parameter, or <code>.value</code>) are only allowed as arguments to parameters of type <code>Region</code>, or as allocation destinations using the supported suffix syntax such as <code>[r]</code> and <code>[.value]</code>. They are not ordinary data values: they cannot be stored in variables, fields or containers, returned, compared, or used as conditions. A Region parameter may be forwarded to another function's Region parameter. Default local allocation omits the suffix; <code>[_]</code> is not an allocation suffix.</p>
 <p>Examples:</p>
 <pre><code class="language-jik">func make_label(r: Region) -&gt; String:
     return &quot;label&quot;[r]

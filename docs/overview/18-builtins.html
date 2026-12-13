@@ -128,19 +128,13 @@ same := concat(&quot;hello&quot;, &quot;, &quot;, name, &quot;!&quot;, _)</code>
 </ol>
 <pre><code class="language-jik">v := [1, 2]
 push(v, 10)</code></pre>
-<h4 id="pop-vec-t-t"><code>pop(Vec[T]) -&gt; T</code></h4>
-<p>Pops the last element from a vector of type <code>Vec[T]</code>.</p>
-<p><strong>Parameters</strong></p>
-<ol>
-  <li>Vector</li>
-</ol>
-<p><strong>Returns</strong></p>
-<ul>
-  <li>A value of type <code>T</code>.</li>
-</ul>
+<h4 id="pop-vec-t-int-t"><code>pop(Vec[T][, int]) -&gt; T</code></h4>
+<p>Removes and returns the element at the given zero-based index. Omit the index to remove the last element. An out-of-bounds index or an empty vector produces a runtime error.</p>
+<p>Indexed removal shifts later elements left, preserving their order. Removal is allocation-free, and a composite result stays in the vector's region. Indexed <code>pop</code> checks bounds even with <code>--unsafe-no-bounds-checks</code>.</p>
 <p><strong>Example</strong></p>
 <pre><code class="language-jik">v := [1, 2, 3]
-assert(pop(v) == 3)</code></pre>
+assert(pop(v) == 3)
+assert(v.pop(0) == 1)</code></pre>
 <h4 id="len-t-int"><code>len(T) -&gt; int</code></h4>
 <p>Returns the length of a container or string.</p>
 <p><strong>Parameters</strong></p>

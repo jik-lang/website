@@ -168,15 +168,17 @@ jik run hello.jik --cc clang -- &quot;hello world&quot; --verbose</code></pre>
 <p>Generated C includes the Jik support header as <code>#include &quot;core.h&quot;</code>. For manual compilation, include the support include directory from <code>jik env</code>'s <code>core_include=&lt;path&gt;</code> value, or use <code>--embed-core</code> to write a self-contained C translation.</p>
 <p>Example:</p>
 <pre><code class="language-sh">jik tran hello.jik --embed-core</code></pre>
-<h3 id="jik-check"><code>jik check &lt;filepath&gt;</code></h3>
+<h3 id="jik-check-options"><code>jik check &lt;filepath&gt; [options]</code></h3>
 <p>Check syntax, types, and regions without generating C or running a C compiler.</p>
 <p>Options:</p>
 <ul>
   <li><code>--verbose</code>: Print detailed pipeline status information.</li>
   <li><code>--dump-ast</code>: Print the parsed syntax tree.</li>
+  <li><code>--watch</code>: Check immediately and repeat when the entry file or an imported source changes. Keep watching after errors, including missing imports. Press Ctrl+C to stop.</li>
 </ul>
 <p>Example:</p>
-<pre><code class="language-sh">jik check hello.jik</code></pre>
+<pre><code class="language-sh">jik check hello.jik
+jik check hello.jik --watch</code></pre>
 <h3 id="jik-test-input-options"><code>jik test [input] [options]</code></h3>
 <p>Discover, build, and run tests. Input defaults to the current directory. Directories are searched recursively for <code>test_*.jik</code> files; an explicitly selected <code>.jik</code> file may have any name.</p>
 <p>Tests are top-level <code>test_*</code> functions taking exactly one <code>jik/testing::TestSuite</code> parameter, returning <code>void</code>, and declared without <code>throws</code>. Types may be inferred:</p>

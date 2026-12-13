@@ -346,10 +346,11 @@ is_target ::= &quot;Some&quot;
 x is None
 v is INT</code></pre>
 <h3 id="comparison-and-arithmetic">Comparison and Arithmetic</h3>
-<pre><code class="language-ebnf">comparison ::= term { (&quot;==&quot; | &quot;!=&quot; | &quot;&lt;&quot; | &quot;&gt;&quot; | &quot;&lt;=&quot; | &quot;&gt;=&quot;) term }
+<pre><code class="language-ebnf">comparison ::= term { (&quot;==&quot; | &quot;!=&quot; | &quot;&lt;&quot; | &quot;&gt;&quot; | &quot;&lt;=&quot; | &quot;&gt;=&quot; | &quot;in&quot;) term }
 term       ::= factor { (&quot;+&quot; | &quot;-&quot;) factor }
 factor     ::= unary { (&quot;*&quot; | &quot;/&quot; | &quot;%&quot;) unary }
 unary      ::= ( &quot;not&quot; | &quot;-&quot; | &quot;must&quot; ) unary | primary</code></pre>
+<p><code>key in dict</code> tests whether a <code>Dict[T]</code> contains a <code>String</code> key and returns a <code>bool</code>.</p>
 <h3 id="primary-expressions">Primary Expressions</h3>
 <pre><code class="language-ebnf">primary ::= atom { postfix }
 

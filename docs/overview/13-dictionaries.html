@@ -136,7 +136,13 @@ end</code></pre>
 <p>Forced lookup is concise with <code>?</code>:</p>
 <pre><code class="language-jik">print(counts[&quot;apple&quot;]?)</code></pre>
 <p>This throws a runtime error if the key is missing.</p>
-<h3 id="13-3-dictionary-iteration">13.3 Dictionary iteration</h3>
+<h3 id="13-3-dictionary-membership">13.3 Dictionary membership</h3>
+<p>Use <code>key in dict</code> to check whether a string key exists:</p>
+<pre><code class="language-jik">if &quot;apple&quot; in counts:
+    println(&quot;apples are listed&quot;)
+end</code></pre>
+<p>The result is a <code>bool</code>. A key stored with the value <code>None</code> is still present. The lookup allocates no option wrapper, and the key can belong to a different region. Use <code>not (key in dict)</code> to check for an absent key.</p>
+<h3 id="13-4-dictionary-iteration">13.4 Dictionary iteration</h3>
 <p>This is achieved using a <code>for</code> loop:</p>
 <pre><code class="language-jik">for k, v in counts:
     print(&quot;key = &quot;, k, &quot;, value = &quot;, v)

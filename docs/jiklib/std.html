@@ -104,8 +104,8 @@
 <h2 id="types">Types</h2>
 <p>_None._</p>
 <h2 id="functions">Functions</h2>
-<h3 id="input-region-region-string"><code>input(region: Region) -&gt; String</code></h3>
-<p>Read a line of input from standard input.</p>
+<h3 id="throws-input-region-region-string"><code>throws input(region: Region) -&gt; String</code></h3>
+<p>Read a line of input from standard input. Strips LF or CRLF and preserves a final line without a newline. Returns an empty string at EOF. Throws on read errors, embedded NUL bytes, or lines exceeding Jik's string-length limit.</p>
 <p><strong>Parameters</strong></p>
 <ol>
   <li><code>region: Region</code> - Allocation region for the returned string.</li>

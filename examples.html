@@ -1780,7 +1780,7 @@ func main():
     print(&quot;Welcome! Type quit to quit, help for help.&quot;)
     while true:
         print(&quot;\n&gt; &quot;)
-        code := std::input(_)
+        code := must std::input(_)
         if code == &quot;quit&quot;:
             break
         elif code == &quot;help&quot;:

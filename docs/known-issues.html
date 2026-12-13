@@ -107,6 +107,11 @@
   <li>Generated C uses some GCC/Clang extensions, including for <code>[n of expr]</code> vector initializers. Other C compilers may reject it.</li>
   <li>Generated C can produce compiler warnings.</li>
 </ul>
+<h2 id="function-argument-evaluation-order">Function argument evaluation order</h2>
+<p>The order in which function arguments are evaluated is currently unspecified and can differ between C compilers. This matters when an argument changes state that another argument reads or changes. To require a specific order, evaluate the arguments in separate statements before calling the function.</p>
+<pre><code class="language-jik">first := values.pop()
+second := values.pop()
+pair(first, second)</code></pre>
 <h2 id="source-builds">Source builds</h2>
 <p>The bundled C seed still runs build commands through a shell. Paths containing special shell characters may cause problems. The primary Jik compiler passes program arguments directly, without a shell.</p>
 <h2 id="memory">Memory</h2>
