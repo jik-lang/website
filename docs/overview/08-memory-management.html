@@ -42,7 +42,7 @@
           <a href="../cli.html">Jik CLI Reference</a>
           <a href="../grammar.html">Jik Grammar Reference</a>
           <a href="../known-issues.html">Known limitations</a>
-          <a href="./19-standard-library.html">Jik Standard Library</a>
+          <a href="./20-standard-library.html">Jik Standard Library</a>
           <a href="../overview.html">Jik Language Overview</a>
           <a href="../development.html">Development notes and roadmap</a>
           <a href="./01-introduction.html">1. Introduction</a>
@@ -56,13 +56,14 @@
           <a href="./09-enumerations.html">9. Enumerations</a>
           <a href="./10-options.html">10. Options</a>
           <a href="./11-variants.html">11. Variants</a>
-          <a href="./12-vectors.html">12. Vectors</a>
-          <a href="./13-dictionaries.html">13. Dictionaries</a>
-          <a href="./14-tables.html">14. Tables</a>
-          <a href="./15-control-flow.html">15. Control Flow</a>
-          <a href="./16-error-handling.html">16. Error handling</a>
-          <a href="./17-ffi-c-interop.html">17. Foreign Function Interface (C interop)</a>
-          <a href="./18-builtins.html">18. Builtins</a>
+          <a href="./12-strings.html">12. Strings</a>
+          <a href="./13-vectors.html">13. Vectors</a>
+          <a href="./14-dictionaries.html">14. Dictionaries</a>
+          <a href="./15-tables.html">15. Tables</a>
+          <a href="./16-control-flow.html">16. Control Flow</a>
+          <a href="./17-error-handling.html">17. Error handling</a>
+          <a href="./18-ffi-c-interop.html">18. Foreign Function Interface (C interop)</a>
+          <a href="./19-builtins.html">19. Builtins</a>
         </aside>
         <details class="docs-mobile-nav">
           <summary>Browse documentation</summary>
@@ -75,7 +76,7 @@
             <a href="../cli.html">Jik CLI Reference</a>
             <a href="../grammar.html">Jik Grammar Reference</a>
             <a href="../known-issues.html">Known limitations</a>
-            <a href="./19-standard-library.html">Jik Standard Library</a>
+            <a href="./20-standard-library.html">Jik Standard Library</a>
             <a href="../overview.html">Jik Language Overview</a>
             <a href="../development.html">Development notes and roadmap</a>
             <a href="./01-introduction.html">1. Introduction</a>
@@ -89,13 +90,14 @@
             <a href="./09-enumerations.html">9. Enumerations</a>
             <a href="./10-options.html">10. Options</a>
             <a href="./11-variants.html">11. Variants</a>
-            <a href="./12-vectors.html">12. Vectors</a>
-            <a href="./13-dictionaries.html">13. Dictionaries</a>
-            <a href="./14-tables.html">14. Tables</a>
-            <a href="./15-control-flow.html">15. Control Flow</a>
-            <a href="./16-error-handling.html">16. Error handling</a>
-            <a href="./17-ffi-c-interop.html">17. Foreign Function Interface (C interop)</a>
-            <a href="./18-builtins.html">18. Builtins</a>
+            <a href="./12-strings.html">12. Strings</a>
+            <a href="./13-vectors.html">13. Vectors</a>
+            <a href="./14-dictionaries.html">14. Dictionaries</a>
+            <a href="./15-tables.html">15. Tables</a>
+            <a href="./16-control-flow.html">16. Control Flow</a>
+            <a href="./17-error-handling.html">17. Error handling</a>
+            <a href="./18-ffi-c-interop.html">18. Foreign Function Interface (C interop)</a>
+            <a href="./19-builtins.html">19. Builtins</a>
           </nav>
         </details>
         <article class="docs-content">
@@ -240,7 +242,7 @@ end</code></pre>
 <p>This is a compiler-inferred property, not a declaration or an opt-in. If the function body later gains an unsafe operation, its calls again require the same-region rule.</p>
 <h4 id="8-4-4-more-about-foreign">8.4.4 More about <code>foreign</code></h4>
 <p>A composite function argument marked as <code>foreign</code> will not be subject to the same-region rule. The reason <code>foreign</code> exists is to provide a way to relax the same-region rule for arguments which do not participate in composite stores, but only need to be read from, or have their primitive contents changed.</p>
-<p><code>foreign</code> should not be added only because a function reads an input. If the helper is already inferred as region-safe, the compiler already permits its arguments to come from different regions without <code>foreign</code>.</p>
+<p>A region-safe helper can accept separate arguments from different regions without <code>foreign</code>. To accept a container whose <strong>entries</strong> may come from different regions, mark that parameter <code>foreign</code> too. See <a href="#8-5-6-temporary-containers-passed-to-foreign-parameters">temporary containers</a>.</p>
 <p><code>foreign</code> has nothing to do with mutability. As long as the contents of a <code>foreign</code> composite argument are primitive (for example, non-composite), they can be freely mutated.</p>
 <p>Furthermore, if multiple arguments are marked as <code>foreign</code>, stores between them are not allowed, as these arguments can in general come from different regions, and this would break memory consistency.</p>
 <p>Finally, returning an argument or a value rooted in a <code>foreign</code>-marked argument from a function is not allowed. For a function call subject to the same-region rule, a composite return value belongs to the same region as its non-<code>foreign</code> composite arguments and any <code>Region</code> arguments (returning a local value is not allowed). Allowing a <code>foreign</code> return would leave its region ambiguous.</p>
@@ -379,10 +381,13 @@ end</code></pre>
 <p>This works because the signature of <code>process::capture</code> is:</p>
 <pre><code class="language-jik">throws func capture(foreign program: String, foreign args: Vec[String], region: Region) -&gt; Result</code></pre>
 <p>Since <code>args</code> in <code>process::capture</code> is a <code>foreign</code> vector, at the call site the elements of the vector literal (e.g. the strings) need not be in the same region.</p>
+<p>When forwarding a <code>Vec[T]</code> or <code>Dict[T]</code> from a <code>foreign</code> parameter, the receiving parameter must also be <code>foreign</code> if <code>T</code> is composite (including <code>String</code>). An ordinary parameter assumes that the container and its contents share a region. This applies even to region-safe helpers and to aliases of the original container.</p>
+<p>For example, a helper that receives <code>foreign names: Vec[String]</code> can pass <code>names</code> to another <code>foreign</code> parameter, or pass <code>copy(names)</code> to an ordinary parameter. A copy is independent of the original. Forwarding a <code>Vec[int]</code> needs no such precaution because its elements are plain values.</p>
+<p>The same restriction applies to an <code>Option[T]</code> with a composite payload that comes from a <code>foreign</code> parameter. A dictionary lookup can allocate the option in the dictionary's region while its payload belongs to another region.</p>
 <h4 id="8-5-7-region-safe-builtins">8.5.7 Region-safe builtins</h4>
-<p>All currently provided builtins except <code>push</code> are region-safe, so their calls do not need to satisfy the same-region rule. Some only inspect their composite arguments; others, such as <code>concat</code> and <code>copy</code>, explicitly identify the destination region for values they allocate.</p>
+<p>All currently provided builtins except <code>push</code> are region-safe, so their calls do not need to satisfy the same-region rule. Some only inspect their composite arguments. Others, such as <code>concat</code> and <code>copy</code>, let you choose the region for the result.</p>
 <p><code>push</code> is checked as a store operation because it can retain its value argument in a vector. A <code>push</code> of a primitive value is region-safe; for a composite value, the compiler applies the usual store-safety checks.</p>
-<p><code>concat</code> is still explicit about its destination region: its last argument must be a <code>Region</code>, and the returned <code>String</code> is allocated there. <code>copy</code> is also explicit about its destination region, but unlike ordinary calls its source value may come from any region.</p>
+<p><code>concat</code> and <code>copy</code> allocate their results in the region supplied as the last argument. If you omit that argument, they use the local region <code>_</code>. Their inputs can come from any region.</p>
 <pre><code class="language-jik">func show(foreign left: String, right: String, r: Region):
     println(left, right)
     joined := concat(left, right, r)

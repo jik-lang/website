@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>19. Standard library - Jik Documentation</title>
+  <title>12. Strings - Jik Documentation</title>
   <link rel="stylesheet" href="../../styles.css">
 </head>
 <body>
@@ -42,7 +42,7 @@
           <a href="../cli.html">Jik CLI Reference</a>
           <a href="../grammar.html">Jik Grammar Reference</a>
           <a href="../known-issues.html">Known limitations</a>
-          <a href="./19-standard-library.html" aria-current="page">Jik Standard Library</a>
+          <a href="./20-standard-library.html">Jik Standard Library</a>
           <a href="../overview.html">Jik Language Overview</a>
           <a href="../development.html">Development notes and roadmap</a>
           <a href="./01-introduction.html">1. Introduction</a>
@@ -56,13 +56,14 @@
           <a href="./09-enumerations.html">9. Enumerations</a>
           <a href="./10-options.html">10. Options</a>
           <a href="./11-variants.html">11. Variants</a>
-          <a href="./12-vectors.html">12. Vectors</a>
-          <a href="./13-dictionaries.html">13. Dictionaries</a>
-          <a href="./14-tables.html">14. Tables</a>
-          <a href="./15-control-flow.html">15. Control Flow</a>
-          <a href="./16-error-handling.html">16. Error handling</a>
-          <a href="./17-ffi-c-interop.html">17. Foreign Function Interface (C interop)</a>
-          <a href="./18-builtins.html">18. Builtins</a>
+          <a href="./12-strings.html" aria-current="page">12. Strings</a>
+          <a href="./13-vectors.html">13. Vectors</a>
+          <a href="./14-dictionaries.html">14. Dictionaries</a>
+          <a href="./15-tables.html">15. Tables</a>
+          <a href="./16-control-flow.html">16. Control Flow</a>
+          <a href="./17-error-handling.html">17. Error handling</a>
+          <a href="./18-ffi-c-interop.html">18. Foreign Function Interface (C interop)</a>
+          <a href="./19-builtins.html">19. Builtins</a>
         </aside>
         <details class="docs-mobile-nav">
           <summary>Browse documentation</summary>
@@ -75,7 +76,7 @@
             <a href="../cli.html">Jik CLI Reference</a>
             <a href="../grammar.html">Jik Grammar Reference</a>
             <a href="../known-issues.html">Known limitations</a>
-            <a href="./19-standard-library.html" aria-current="page">Jik Standard Library</a>
+            <a href="./20-standard-library.html">Jik Standard Library</a>
             <a href="../overview.html">Jik Language Overview</a>
             <a href="../development.html">Development notes and roadmap</a>
             <a href="./01-introduction.html">1. Introduction</a>
@@ -89,44 +90,72 @@
             <a href="./09-enumerations.html">9. Enumerations</a>
             <a href="./10-options.html">10. Options</a>
             <a href="./11-variants.html">11. Variants</a>
-            <a href="./12-vectors.html">12. Vectors</a>
-            <a href="./13-dictionaries.html">13. Dictionaries</a>
-            <a href="./14-tables.html">14. Tables</a>
-            <a href="./15-control-flow.html">15. Control Flow</a>
-            <a href="./16-error-handling.html">16. Error handling</a>
-            <a href="./17-ffi-c-interop.html">17. Foreign Function Interface (C interop)</a>
-            <a href="./18-builtins.html">18. Builtins</a>
+            <a href="./12-strings.html" aria-current="page">12. Strings</a>
+            <a href="./13-vectors.html">13. Vectors</a>
+            <a href="./14-dictionaries.html">14. Dictionaries</a>
+            <a href="./15-tables.html">15. Tables</a>
+            <a href="./16-control-flow.html">16. Control Flow</a>
+            <a href="./17-error-handling.html">17. Error handling</a>
+            <a href="./18-ffi-c-interop.html">18. Foreign Function Interface (C interop)</a>
+            <a href="./19-builtins.html">19. Builtins</a>
           </nav>
         </details>
         <article class="docs-content">
 <p><a href="../overview.html">Back to overview</a></p>
-<h1 id="19-standard-library">19. Standard library</h1>
-<p>Jik provides a small but useful standard library. The modules below cover common tasks such as strings, input/output, math, randomness, and testing.</p>
-<ul>
-  <li><a href="../jiklib/std.html">jik::std</a> - basic utility functions</li>
-  <li><a href="../jiklib/char.html">jik::char</a> - character-related helpers</li>
-  <li><a href="../jiklib/bytes.html">jik::bytes</a> - binary-safe byte sequences and buffers</li>
-  <li><a href="../jiklib/string.html">jik::string</a> - string operations</li>
-  <li><a href="../jiklib/strbuf.html">jik::strbuf</a> - mutable string buffer support</li>
-  <li><a href="../jiklib/fs.html">jik::fs</a> - filesystem operations</li>
-  <li><a href="../jiklib/io.html">jik::io</a> - file and stream I/O</li>
-  <li><a href="../jiklib/region.html">jik::region</a> - region allocator diagnostics</li>
-  <li><a href="../jiklib/rand.html">jik::rand</a> - pseudo-random number generation</li>
-  <li><a href="../jiklib/sys.html">jik::sys</a> - system-level utilities</li>
-  <li><a href="../jiklib/time.html">jik::time</a> - elapsed-time measurement and timestamps</li>
-  <li><a href="../jiklib/process.html">jik::process</a> - shell-free process execution</li>
-  <li><a href="../jiklib/argparse.html">jik::argparse</a> - command-line argument parsing</li>
-  <li><a href="../jiklib/path.html">jik::path</a> - lexical path utilities</li>
-  <li><a href="../jiklib/math.html">jik::math</a> - mathematical functions and constants</li>
-  <li><a href="../jiklib/testing.html">jik::testing</a> - support for writing tests</li>
-</ul>
-<p>These modules are imported in the same way as other Jik modules, but using paths under <code>jik/...</code>. For example:</p>
-<pre><code class="language-jik">use &quot;jik/math&quot;
-use &quot;jik/testing&quot; as test</code></pre>
+<h1 id="12-strings">12. Strings</h1>
+<p>A <code>String</code> stores text as a sequence of bytes. Like other composite values, strings live in regions.</p>
+<h3 id="12-1-creating-strings">12.1 Creating strings</h3>
+<p>Use double quotes for a <code>String</code> and single quotes for a one-byte <code>char</code>.</p>
+<pre><code class="language-jik">name := &quot;Alice&quot;
+initial := 'A'
+empty: String       // defaults to &quot;&quot;
+name = &quot;Bob&quot;        // assigns a new string
+// name[0] = 'R'    // compile error</code></pre>
+<p>Strings are immutable. You can assign another string to a variable, but you cannot change individual bytes in a string.</p>
+<p>Ordinary string literals support <code>\n</code>, <code>\t</code>, <code>\r</code>, <code>\xNN</code>, <code>\\</code>, <code>\'</code> and <code>\&quot;</code>. Jik strings are NUL-terminated, so ordinary literals cannot contain <code>\0</code>. Use triple quotes for multiline text.</p>
+<pre><code class="language-jik">lines := &quot;first\nsecond&quot;
+multiline := &quot;&quot;&quot;first
+second&quot;&quot;&quot;</code></pre>
+<h3 id="12-2-basic-string-operations">12.2 Basic string operations</h3>
+<p>Use <code>len</code> to count bytes, <code>[]</code> to read a byte as a <code>char</code>, and <code>concat</code> to join strings. Indices start at zero. The operators <code>==</code> and <code>!=</code> compare string contents.</p>
+<pre><code class="language-jik">s := &quot;Hello&quot;
+println(len(s))        // 5
+println(s[0])          // H
+println(s == &quot;Hello&quot;)  // true
+message := concat(s, &quot;, world!&quot;)</code></pre>
+<p><strong>UTF-8 limitation.</strong> Save source files as UTF-8. Jik counts, indexes and iterates over bytes. For ASCII text, each byte is a complete character. If <code>s</code> starts with <code>ć</code>, <code>s[0]</code> gives only the first of its two bytes. That byte alone is invalid UTF-8.</p>
+<h3 id="12-3-slicing-strings">12.3 Slicing strings</h3>
+<p>The slice <code>s[start:stop]</code> copies bytes from <code>start</code> up to but excluding <code>stop</code>. Slicing can split a UTF-8 character even when both offsets are in bounds.</p>
+<pre><code class="language-jik">s := &quot;Hello, world!&quot;
+prefix := s[:5]     // &quot;Hello&quot;
+suffix := s[7:]     // &quot;world!&quot;
+middle := s[7:12]   // &quot;world&quot;
+whole := s[:]       // &quot;Hello, world!&quot;</code></pre>
+<p>A slice creates a new string in the source string's region. Invalid indices or slice bounds abort the program. Use <a href="../jiklib/string.html"><code>string::slice</code></a> to choose the result region or handle invalid bounds as a recoverable error.</p>
+<h3 id="12-4-iterating-over-strings">12.4 Iterating over strings</h3>
+<p>A <code>for</code> loop visits each byte. With two loop variables, the first holds the byte index.</p>
+<pre><code class="language-jik">text := &quot;Jik&quot;
+for ch in text:
+    println(ch)
+end
+
+for i, ch in text:
+    println(i, &quot;: &quot;, ch)
+end</code></pre>
+<h3 id="12-5-string-utilities">12.5 String utilities</h3>
+<p>Use <a href="../jiklib/string.html"><code>jik/string</code></a> to search and transform text.</p>
+<pre><code class="language-jik">use &quot;jik/string&quot;
+
+func main():
+    s := string::trim(&quot;  Hello, world!  &quot;)
+    println(string::starts_with(s, &quot;Hello&quot;))    // true
+    println(string::replace(s, &quot;world&quot;, &quot;Jik&quot;)) // Hello, Jik!
+end</code></pre>
+<p>Use <a href="../jiklib/strbuf.html"><code>jik/strbuf</code></a> to build a string incrementally and <a href="../jiklib/bytes.html"><code>jik/bytes</code></a> to work with binary data.</p>
 <p>---</p>
 <nav class="docs-chapter-nav" aria-label="Language overview chapters">
-  <a class="docs-chapter-previous" href="./18-builtins.html" rel="prev">Previous: 18. Builtins</a>
-  <a class="docs-chapter-next" href="../overview.html">Back to Language Overview</a>
+  <a class="docs-chapter-previous" href="./11-variants.html" rel="prev">Previous: 11. Variants</a>
+  <a class="docs-chapter-next" href="./13-vectors.html" rel="next">Next: 13. Vectors</a>
 </nav>
         </article>
       </div>

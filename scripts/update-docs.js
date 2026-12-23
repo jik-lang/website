@@ -355,42 +355,31 @@ function titleFromMarkdown(markdown, sourcePath) {
 }
 
 function docsNav(pages, currentOutputPath, indent = "          ") {
+  const standardLibrary = pages.find((page) => /^docs\/overview\/\d+-standard-library\.md$/.test(page.sourcePath));
   const primarySourcePaths = [
     "docs/index.md",
     "docs/cli.md",
     "docs/grammar.md",
     "docs/known-issues.md",
-    "docs/overview/19-standard-library.md",
+    standardLibrary?.sourcePath,
     "docs/overview.md"
   ];
   const primarySourcePathSet = new Set(primarySourcePaths);
 
-  const visiblePages = pages.filter((page) => {
-    if (page.sourcePath.startsWith("docs/jiklib/")) {
-      return false;
-    }
-
-    return page.sourcePath !== "docs/overview/19-standard-library.md";
-  });
-
   const pageBySourcePath = new Map(pages.map((page) => [page.sourcePath, page]));
   const primaryLinks = primarySourcePaths
     .map((sourcePath) => pageBySourcePath.get(sourcePath))
-    .filter(Boolean)
-    .map((page) => {
-      const title =
-        page.sourcePath === "docs/overview/19-standard-library.md"
-          ? "Jik Standard Library"
-          : page.title;
-      return { ...page, title };
-    });
+    .filter(Boolean);
 
-  const overviewLinks = visiblePages.filter((page) => !primarySourcePathSet.has(page.sourcePath));
+  const overviewLinks = pages.filter((page) =>
+    !page.sourcePath.startsWith("docs/jiklib/") && !primarySourcePathSet.has(page.sourcePath)
+  );
 
   const links = [...primaryLinks, ...overviewLinks].map((page) => {
+    const title = page === standardLibrary ? "Jik Standard Library" : page.title;
     const href = relativeOutputLink(currentOutputPath, page.outputPath);
     const current = page.outputPath === currentOutputPath ? ' aria-current="page"' : "";
-    return `${indent}<a href="${escapeHtml(href)}"${current}>${escapeHtml(page.title)}</a>`;
+    return `${indent}<a href="${escapeHtml(href)}"${current}>${escapeHtml(title)}</a>`;
   });
 
   return links.join("\n");
@@ -643,4 +632,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { overviewNavigation, plainText, renderMarkdown, resolveNumberedAnchors, searchSections };
+module.exports = { docsNav, overviewNavigation, plainText, renderMarkdown, resolveNumberedAnchors, searchSections };

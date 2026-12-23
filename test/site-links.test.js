@@ -33,19 +33,21 @@ function localTarget(fromFile, href) {
   };
 }
 
-test("all internal HTML links, assets, and anchors resolve", () => {
+test("all internal HTML links, homepage example links, assets, and anchors resolve", () => {
   const rootPages = fs.readdirSync(root, { withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith(".html"))
     .map((entry) => path.join(root, entry.name));
   const pages = [
     ...rootPages,
+    path.join(root, "script.js"),
     ...siteDirectories.flatMap((directory) => htmlFilesIn(path.join(root, directory)))
   ];
   const failures = [];
 
   for (const page of pages) {
-    const html = fs.readFileSync(page, "utf8");
-    for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const source = fs.readFileSync(page, "utf8");
+    const linkPattern = page.endsWith(".js") ? /docsHref:\s*"([^"]+)"/g : /(?:href|src)="([^"]+)"/g;
+    for (const match of source.matchAll(linkPattern)) {
       const reference = match[1].replaceAll("&amp;", "&");
       if (/^(?:https?:|mailto:|tel:|javascript:|data:)/i.test(reference)) {
         continue;

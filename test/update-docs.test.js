@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 
-const { overviewNavigation, plainText, renderMarkdown, resolveNumberedAnchors, searchSections } = require("../scripts/update-docs");
+const { docsNav, overviewNavigation, plainText, renderMarkdown, resolveNumberedAnchors, searchSections } = require("../scripts/update-docs");
 
 test("resolves numbered section links within and between generated docs", () => {
   const pages = [
@@ -19,6 +19,20 @@ test("resolves numbered section links within and between generated docs", () => 
   assert.match(pages[0].html, /href="#8-4-3-region-safe-functions">Existing/);
   assert.match(pages[0].html, /href="https:\/\/example.com\/#843-region-safe-functions"/);
   assert.match(pages[0].html, /href="#999-missing"/);
+});
+
+test("the standard library stays in primary navigation after chapter renumbering", () => {
+  const overview = { sourcePath: "docs/overview.md", outputPath: "docs/overview.html", title: "Overview" };
+  const library = {
+    sourcePath: "docs/overview/21-standard-library.md",
+    outputPath: "docs/overview/21-standard-library.html",
+    title: "21. Standard library"
+  };
+  const nav = docsNav([overview, library], library.outputPath, "");
+  assert.equal(nav, [
+    '<a href="./21-standard-library.html" aria-current="page">Jik Standard Library</a>',
+    '<a href="../overview.html">Overview</a>'
+  ].join("\n"));
 });
 
 test("overview navigation follows chapter order and handles the start and end", () => {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>14. Tables - Jik Documentation</title>
+  <title>20. Standard library - Jik Documentation</title>
   <link rel="stylesheet" href="../../styles.css">
 </head>
 <body>
@@ -42,7 +42,7 @@
           <a href="../cli.html">Jik CLI Reference</a>
           <a href="../grammar.html">Jik Grammar Reference</a>
           <a href="../known-issues.html">Known limitations</a>
-          <a href="./19-standard-library.html">Jik Standard Library</a>
+          <a href="./20-standard-library.html" aria-current="page">Jik Standard Library</a>
           <a href="../overview.html">Jik Language Overview</a>
           <a href="../development.html">Development notes and roadmap</a>
           <a href="./01-introduction.html">1. Introduction</a>
@@ -56,13 +56,14 @@
           <a href="./09-enumerations.html">9. Enumerations</a>
           <a href="./10-options.html">10. Options</a>
           <a href="./11-variants.html">11. Variants</a>
-          <a href="./12-vectors.html">12. Vectors</a>
-          <a href="./13-dictionaries.html">13. Dictionaries</a>
-          <a href="./14-tables.html" aria-current="page">14. Tables</a>
-          <a href="./15-control-flow.html">15. Control Flow</a>
-          <a href="./16-error-handling.html">16. Error handling</a>
-          <a href="./17-ffi-c-interop.html">17. Foreign Function Interface (C interop)</a>
-          <a href="./18-builtins.html">18. Builtins</a>
+          <a href="./12-strings.html">12. Strings</a>
+          <a href="./13-vectors.html">13. Vectors</a>
+          <a href="./14-dictionaries.html">14. Dictionaries</a>
+          <a href="./15-tables.html">15. Tables</a>
+          <a href="./16-control-flow.html">16. Control Flow</a>
+          <a href="./17-error-handling.html">17. Error handling</a>
+          <a href="./18-ffi-c-interop.html">18. Foreign Function Interface (C interop)</a>
+          <a href="./19-builtins.html">19. Builtins</a>
         </aside>
         <details class="docs-mobile-nav">
           <summary>Browse documentation</summary>
@@ -75,7 +76,7 @@
             <a href="../cli.html">Jik CLI Reference</a>
             <a href="../grammar.html">Jik Grammar Reference</a>
             <a href="../known-issues.html">Known limitations</a>
-            <a href="./19-standard-library.html">Jik Standard Library</a>
+            <a href="./20-standard-library.html" aria-current="page">Jik Standard Library</a>
             <a href="../overview.html">Jik Language Overview</a>
             <a href="../development.html">Development notes and roadmap</a>
             <a href="./01-introduction.html">1. Introduction</a>
@@ -89,57 +90,45 @@
             <a href="./09-enumerations.html">9. Enumerations</a>
             <a href="./10-options.html">10. Options</a>
             <a href="./11-variants.html">11. Variants</a>
-            <a href="./12-vectors.html">12. Vectors</a>
-            <a href="./13-dictionaries.html">13. Dictionaries</a>
-            <a href="./14-tables.html" aria-current="page">14. Tables</a>
-            <a href="./15-control-flow.html">15. Control Flow</a>
-            <a href="./16-error-handling.html">16. Error handling</a>
-            <a href="./17-ffi-c-interop.html">17. Foreign Function Interface (C interop)</a>
-            <a href="./18-builtins.html">18. Builtins</a>
+            <a href="./12-strings.html">12. Strings</a>
+            <a href="./13-vectors.html">13. Vectors</a>
+            <a href="./14-dictionaries.html">14. Dictionaries</a>
+            <a href="./15-tables.html">15. Tables</a>
+            <a href="./16-control-flow.html">16. Control Flow</a>
+            <a href="./17-error-handling.html">17. Error handling</a>
+            <a href="./18-ffi-c-interop.html">18. Foreign Function Interface (C interop)</a>
+            <a href="./19-builtins.html">19. Builtins</a>
           </nav>
         </details>
         <article class="docs-content">
 <p><a href="../overview.html">Back to overview</a></p>
-<h1 id="14-tables">14. Tables</h1>
-<p>Tables are fixed, module-level associations from every member of an enum, or every tag of a variant, to a value of one declared type. Their entries are initialized once and cannot be replaced.</p>
-<pre><code class="language-jik">enum Opcode:
-    PUSH
-    POP
-    PRINT
-end
-
-table StackDelta[Opcode] -&gt; int:
-    PUSH: 1
-    POP: -1
-    PRINT: 0
-end
-
-delta := StackDelta[Opcode.PUSH]</code></pre>
-<p>Each member must appear exactly once. Unknown members, duplicate entries, and missing entries are compile errors. There is no default entry, so adding an enum member also requires updating every table keyed by that enum. Source entry order is irrelevant.</p>
-<p>A variant-tag table uses the active tag and ignores its payload:</p>
-<pre><code class="language-jik">variant Token:
-    IDENT: String
-    NUMBER: int
-    END
-end
-
-table TokenNames[Token] -&gt; String:
-    IDENT: &quot;identifier&quot;
-    NUMBER: &quot;number&quot;
-    END: &quot;end&quot;
-end
-
-token := Token.IDENT{&quot;name&quot;}
-name := TokenNames[token]</code></pre>
-<p>Entry expressions are evaluated once before global initialization. Composite entries therefore have global lifetime and are shared: looking up the same entry does not construct or copy it. Use <code>copy(TableName[key], region)</code> when an independent composite is required. As with globals, this is <a href="./06-variables-and-assignment.html#6-3-binding-immutability-and-object-mutability">binding immutability rather than deep object immutability</a>.</p>
-<p>Table entries cannot call functions, including built-ins, or read global variables. They may look up an earlier table.</p>
-<p>Tables are initialized before globals, so global initializers may look up a table. A table entry cannot look up itself or a table initialized later.</p>
-<p>Imported tables use normal module qualification:</p>
-<pre><code class="language-jik">label := protocol::OpcodeNames[opcode]</code></pre>
-<p>Tables support lookup only. Their entries cannot be reassigned, and tables cannot be passed as values, iterated, queried with <code>len</code>, or used as types. A lookup of a composite entry still returns the shared composite value, so its contents may be mutated; use <code>copy</code> when an independent value is required. Unlike <code>Dict</code>, a table has a fixed enum or variant key set, is checked for completeness at compile time, and never returns <code>Option[T]</code>.</p>
+<h1 id="20-standard-library">20. Standard library</h1>
+<p>Jik provides a small but useful standard library. The modules below cover common tasks such as strings, input/output, math, randomness, and testing.</p>
+<ul>
+  <li><a href="../jiklib/std.html">jik::std</a> - basic utility functions</li>
+  <li><a href="../jiklib/char.html">jik::char</a> - character-related helpers</li>
+  <li><a href="../jiklib/bytes.html">jik::bytes</a> - binary-safe byte sequences and buffers</li>
+  <li><a href="../jiklib/string.html">jik::string</a> - string operations</li>
+  <li><a href="../jiklib/strbuf.html">jik::strbuf</a> - mutable string buffer support</li>
+  <li><a href="../jiklib/fs.html">jik::fs</a> - filesystem operations</li>
+  <li><a href="../jiklib/io.html">jik::io</a> - file and stream I/O</li>
+  <li><a href="../jiklib/region.html">jik::region</a> - region allocator diagnostics</li>
+  <li><a href="../jiklib/rand.html">jik::rand</a> - pseudo-random number generation</li>
+  <li><a href="../jiklib/sys.html">jik::sys</a> - system-level utilities</li>
+  <li><a href="../jiklib/time.html">jik::time</a> - elapsed-time measurement and timestamps</li>
+  <li><a href="../jiklib/process.html">jik::process</a> - shell-free process execution</li>
+  <li><a href="../jiklib/argparse.html">jik::argparse</a> - command-line argument parsing</li>
+  <li><a href="../jiklib/path.html">jik::path</a> - lexical path utilities</li>
+  <li><a href="../jiklib/math.html">jik::math</a> - mathematical functions and constants</li>
+  <li><a href="../jiklib/testing.html">jik::testing</a> - support for writing tests</li>
+</ul>
+<p>These modules are imported in the same way as other Jik modules, but using paths under <code>jik/...</code>. For example:</p>
+<pre><code class="language-jik">use &quot;jik/math&quot;
+use &quot;jik/testing&quot; as test</code></pre>
+<p>---</p>
 <nav class="docs-chapter-nav" aria-label="Language overview chapters">
-  <a class="docs-chapter-previous" href="./13-dictionaries.html" rel="prev">Previous: 13. Dictionaries</a>
-  <a class="docs-chapter-next" href="./15-control-flow.html" rel="next">Next: 15. Control Flow</a>
+  <a class="docs-chapter-previous" href="./19-builtins.html" rel="prev">Previous: 19. Builtins</a>
+  <a class="docs-chapter-next" href="../overview.html">Back to Language Overview</a>
 </nav>
         </article>
       </div>
