@@ -224,9 +224,10 @@ jik help jik/io</code></pre>
 <ol>
   <li>The <code>--cc &lt;compiler_name&gt;</code> option.</li>
   <li>The <code>JIK_CC</code> environment variable.</li>
+  <li>On Windows, <code>toolchain/bin/gcc.exe</code> relative to the directory containing <code>jik.exe</code>, if present.</li>
   <li>The first available compiler from <code>clang</code>, <code>gcc</code>, then <code>cc</code>.</li>
 </ol>
-<p>If no compiler is found, <code>jik run</code> and <code>jik build</code> fail before compilation.</p>
+<p>Run <code>jik env</code> to see the selected compiler in <code>cc</code>. If no compiler is found, <code>jik run</code>, <code>jik build</code> and <code>jik test</code> fail before compilation.</p>
 <h2 id="package-imports">Package Imports</h2>
 <p>Imports under <code>pkg/...</code> are resolved from the directory configured by the <code>JIK_PKG_PATH</code> environment variable.</p>
 <p>The package entry module:</p>

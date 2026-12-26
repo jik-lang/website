@@ -130,7 +130,7 @@ end</code></pre>
   <li><code>build</code>: translate and compile</li>
   <li><code>tran</code>: translate only</li>
 </ul>
-<p>Choose a C compiler with <code>--cc clang</code> or <code>--cc gcc</code>, or set <code>JIK_CC</code> to choose a default. If neither is set, Jik looks for <code>clang</code>, <code>gcc</code>, then <code>cc</code>.</p>
+<p>Choose a C compiler with <code>--cc clang</code> or <code>--cc gcc</code>, or set <code>JIK_CC</code> to choose a default. If neither is set, Jik uses the bundled GCC on Windows when present. Otherwise it looks for <code>clang</code>, <code>gcc</code>, then <code>cc</code>.</p>
 <p>To get a list of commands and help for each one:</p>
 <pre><code>jik help</code></pre>
 <p>For a full list of commands and options, see the <a href="../cli.html">Jik CLI reference</a>.</p>

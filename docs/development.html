@@ -131,6 +131,14 @@ make help                  # Show available build commands</code></pre>
 <h2 id="release-builds">Release builds</h2>
 <p><code>make release</code> performs the full bootstrap above and stages the exact tested stage-2 compiler as <code>release/jik</code> (<code>release/jik.exe</code> on Windows). The development compiler is built by the C seed with default optimization; the release compiler is built by the self-hosted stage-1 compiler with <code>-O3</code> and receives full self-hosting verification. Both implement the same language.</p>
 <p><code>make release-archive VERSION=...</code>, with <code>VERSION</code> set to the release tag including its leading <code>v</code>, performs the same checks and creates an archive in <code>artifacts/</code>, containing the stage-2 executable named <code>jik</code>/<code>jik.exe</code>, <code>LICENSE</code>, <code>jiklib/</code>, <code>support/</code>, <code>docs/</code>, and <code>examples/</code>. Stage 3 verifies self-hosting; it is not distributed.</p>
+<p>Linux produces a single <code>.tar.gz</code> archive. Windows produces a standard ZIP by default. To also build the standalone ZIP with GCC and its companion source ZIP, run the Windows release command with Python 3 installed.</p>
+<pre><code class="language-sh">make release-archive VERSION=v0.1.0-beta.3 BUNDLE_TOOLCHAIN=1</code></pre>
+<p>The standard and standalone ZIPs contain the same stage-2 <code>jik.exe</code>. With <code>BUNDLE_TOOLCHAIN=1</code>, Make follows the bootstrap (Clang by default) with another run of the Jik test suite using bundled GCC. It then verifies that Jik finds GCC automatically in the extracted standalone ZIP.</p>
+<p>To try bundled GCC in a local checkout, run this from the repository root. The <code>toolchain/</code> directory must not already exist.</p>
+<pre><code class="language-powershell">python scripts/toolchain.py stage --destination toolchain</code></pre>
+<p>To repeat the standalone check, use the ZIP for your release tag.</p>
+<pre><code class="language-powershell">python scripts/toolchain.py verify-release --archive artifacts/jik-v0.1.0-beta.3-windows-x64-toolchain.zip</code></pre>
+<p>The standalone ZIP includes third-party notices in <code>toolchain/LICENSES/</code>. Keep <code>jik-&lt;tag&gt;-toolchain-sources.zip</code> available alongside it. See <a href="https://github.com/jik-lang/jik/blob/main/scripts/toolchain.md">Windows toolchain maintenance</a> for packaging, verification and WinLibs upgrades.</p>
 <h2 id="roadmap">Roadmap</h2>
 <h3 id="beta-series">Beta series</h3>
 <ul>
