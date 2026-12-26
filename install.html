@@ -40,7 +40,7 @@
           <p>
             Download the latest release archive for your platform, extract it,
             and add Jik to your <code>PATH</code>.
-            To run or build programs, you also need a C compiler: GCC or Clang.
+            The standalone Windows x64 ZIP includes GCC. On Linux, install GCC or Clang separately.
           </p>
         </div>
       </section>
@@ -59,9 +59,10 @@
             <a class="release-link" href="https://github.com/jik-lang/jik/releases/tag/v0.1.0-beta.3">Release notes</a>
           </div>
           <div class="download-grid">
-            <a href="https://github.com/jik-lang/jik/releases/download/v0.1.0-beta.3/jik-v0.1.0-beta.3-windows-x64-toolchain.zip">Windows x64 ZIP</a>
-            <a href="https://github.com/jik-lang/jik/releases/download/v0.1.0-beta.3/jik-v0.1.0-beta.3-linux-x64.tar.gz">Linux x64 tar.gz</a>
-            <a href="https://github.com/jik-lang/jik/releases/download/v0.1.0-beta.3/jik-language-tools-v0.1.0-beta.3.vsix">VS Code extension VSIX</a>
+            <a class="recommended" href="https://github.com/jik-lang/jik/releases/download/v0.1.0-beta.3/jik-v0.1.0-beta.3-windows-x64-toolchain.zip">Windows x64 &mdash; Standalone <span class="download-badge">Recommended</span><small>ZIP with GCC included</small></a>
+            <a href="https://github.com/jik-lang/jik/releases/download/v0.1.0-beta.3/jik-v0.1.0-beta.3-windows-x64.zip">Windows x64 &mdash; Jik only<small>Smaller ZIP, requires GCC or Clang</small></a>
+            <a href="https://github.com/jik-lang/jik/releases/download/v0.1.0-beta.3/jik-v0.1.0-beta.3-linux-x64.tar.gz">Linux x64<small>tar.gz, requires GCC or Clang</small></a>
+            <a href="https://github.com/jik-lang/jik/releases/download/v0.1.0-beta.3/jik-language-tools-v0.1.0-beta.3.vsix">VS Code extension<small>VSIX for Jik language support</small></a>
           </div>
         </article>
         <!-- RELEASE_LATEST_END -->
@@ -72,24 +73,36 @@
       </section>
 
       <section class="container section">
-        <h2>1. Set up Jik and a C compiler</h2>
+        <h2>1. Set up Jik</h2>
 
         <h3>Windows</h3>
         <ol>
-          <li>Download the Windows x64 ZIP from the latest release.</li>
+          <li>Download the <a href="#latest">Windows x64 standalone ZIP</a>.</li>
           <li>Extract the whole archive to a stable location, for example <code>C:\tools\jik</code>. Keep its files and folders together.</li>
           <li>Add the directory containing <code>jik.exe</code> to your user <code>PATH</code>. Search the Start menu for "Edit environment variables for your account", edit <code>Path</code>, and add the directory as a new entry.</li>
           <li>Open a new terminal and check that Jik is available:</li>
         </ol>
         <pre><code>jik help</code></pre>
-        <p>If you do not already have GCC or Clang installed, choose one of these portable GCC toolchains:</p>
-        <ul>
-          <li><a href="https://winlibs.com/">WinLibs</a>: Download a Win64 / x86_64 GCC build, extract it, and add its <code>mingw64\bin</code> directory to your user <code>PATH</code>.</li>
-          <li><a href="https://github.com/skeeto/w64devkit">w64devkit</a>: Download the x64 kit, extract it, and add its <code>bin</code> directory to your user <code>PATH</code>.</li>
-        </ul>
-        <p>Open a new terminal after changing <code>PATH</code>, then check the C compiler:</p>
-        <pre><code>gcc --version</code></pre>
-        <p>If you use Clang instead, check <code>clang --version</code>.</p>
+        <p>
+          <strong>GCC is included.</strong> Jik finds it in the <code>toolchain</code> folder
+          next to <code>jik.exe</code>. You can leave GCC off your <code>PATH</code>.
+          Continue to <a href="#first-project">your first project</a>.
+        </p>
+        <details class="windows-setup">
+          <summary>Optional Windows setup for the Jik-only ZIP</summary>
+          <p>
+            Choose the smaller Jik-only ZIP if you already have GCC or Clang.
+            Follow the same extraction and <code>PATH</code> steps above, then run
+            <code>jik env</code> and check the <code>cc</code> entry.
+          </p>
+          <p>
+            If you want to install GCC separately, you can use
+            <a href="https://winlibs.com/">WinLibs</a> or
+            <a href="https://github.com/skeeto/w64devkit">w64devkit</a>.
+            Add the directory containing <code>gcc.exe</code> to your user <code>PATH</code>
+            and verify it with <code>gcc --version</code> in a new terminal.
+          </p>
+        </details>
 
         <h3>Linux</h3>
         <p>
@@ -129,7 +142,7 @@ jik help</code></pre>
 
       <div class="install-setup-band">
       <section class="container section">
-        <h2>2. Create and run a project</h2>
+        <h2 id="first-project">2. Create and run a project</h2>
         <p>
           In a directory where you keep your projects, run the following commands.
           Choose a location where a directory named <code>hello</code> does not already exist.
@@ -142,13 +155,15 @@ jik run src/hello.jik</code></pre>
           runs the program. You should see <code>Hello, world!</code> in the terminal.
         </p>
         <p>
-          Jik looks for Clang, GCC, then <code>cc</code> automatically.
-          To choose a compiler for this run, use:
+          By default, Jik uses the bundled GCC on Windows when available.
+          Otherwise it looks for <code>clang</code>, <code>gcc</code>, then <code>cc</code>.
+          Run <code>jik env</code> to see the selected compiler.
         </p>
-        <pre><code>jik run src/hello.jik --cc gcc</code></pre>
+        <p>To use an installed Clang for a single run, pass <code>--cc clang</code>.</p>
+        <pre><code>jik run src/hello.jik --cc clang</code></pre>
         <p>
-          Use <code>--cc clang</code> for Clang. You can also set the
-          <code>JIK_CC</code> environment variable to choose a default compiler.
+          Set <code>JIK_CC</code> to override automatic selection across runs.
+          An explicit <code>--cc</code> takes priority over <code>JIK_CC</code>.
           See the <a href="docs/cli.html">CLI reference</a> for more commands.
         </p>
       </section>

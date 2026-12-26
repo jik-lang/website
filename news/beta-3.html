@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jik v0.1.0-beta.3 is out &mdash; GCC included on Windows - Jik News</title>
+    <meta name="description" content="The standalone Windows x64 ZIP now includes GCC. You can build and run Jik programs without installing a separate C compiler.">
+    <link rel="stylesheet" href="../styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="header-logo" href="../index.html" aria-label="Jik home">
+          <img src="../assets/jik-logo-mark.png" alt="">
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="site-navigation" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <nav id="site-navigation" class="site-nav" aria-label="Main navigation">
+          <a href="../index.html">Home</a>
+          <a href="../news.html">News</a>
+          <a href="../install.html">Install</a>
+          <a href="../examples.html">Examples</a>
+          <a href="../docs/index.html">Docs</a>
+          <a href="../packages.html">Packages</a>
+          <a href="https://github.com/jik-lang/jik">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <article class="container section news-post">
+        <p><a href="../news.html">All news</a></p>
+        <p class="news-date">Published <time datetime="2026-12-26">December 26, 2026</time></p>
+        <h2>Jik v0.1.0-beta.3 is out &mdash; GCC included on Windows</h2>
+        <p>
+          <strong>One download now gets you from a fresh Windows setup to your first running Jik program.</strong>
+          The standalone Windows x64 ZIP includes both Jik and a GCC toolchain.
+        </p>
+        <p>
+          Until now, Windows users had to find a compatible C compiler, install it, and make sure
+          Jik could find it. With beta.3, Jik finds GCC inside the extracted folder automatically.
+          You can leave your system compiler settings alone.
+        </p>
+        <p>
+          <a href="../install.html#latest">Download the standalone ZIP</a>, extract the entire archive,
+          and add the folder containing <code>jik.exe</code> to your <code>PATH</code>.
+          Open a new terminal and try it out.
+        </p>
+        <pre><code>jik new hello
+cd hello
+jik run src/hello.jik</code></pre>
+        <p>You should see <code>Hello, world!</code></p>
+        <p>
+          Already have GCC or Clang? You can download the smaller Jik-only ZIP.
+          Both editions let you choose a compiler with <code>--cc</code> or set a default
+          with <code>JIK_CC</code>. Run <code>jik env</code> to see which compiler Jik selected.
+        </p>
+        <p>
+          Beta.3 also fixes a bug that allowed <code>foreign</code> containers to bypass
+          same-region checks and expands the documentation for <code>String</code>.
+        </p>
+        <p>
+          See the <a href="../install.html">installation guide</a> or read the
+          <a href="https://github.com/jik-lang/jik/releases/tag/v0.1.0-beta.3">release notes</a>.
+        </p>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>&copy; 2026 Radovan Horvat. Jik is MIT licensed.</span>
+        <span>
+          Contact: <a href="mailto:contact@jik-lang.org">contact@jik-lang.org</a>
+          &middot;
+          <a href="https://discord.gg/cnA8X5yKeA">Discord</a>
+          &middot;
+          <a href="https://github.com/jik-lang/jik/issues">Report an issue</a>
+        </span>
+        <iframe src="https://github.com/sponsors/radovanhorvat/button" title="Sponsor radovanhorvat" height="32" width="114" style="border: 0; border-radius: 6px;"></iframe>
+      </div>
+    </footer>
+    <script src="../script.js"></script>
+  </body>
+</html>

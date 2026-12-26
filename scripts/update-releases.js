@@ -78,10 +78,8 @@ function normalizeRelease(release) {
     publishedAt: release.published_at || release.created_at,
     notesUrl: release.html_url,
     assets: {
-      windows: findAsset(
-        assets,
-        (name) => /\.zip$/i.test(name) && /(windows|win)/i.test(name) && /(x64|amd64)/i.test(name)
-      ),
+      windowsStandalone: findAsset(assets, (name) => /win(?:dows)?-(?:x64|amd64)-toolchain\.zip$/i.test(name)),
+      windows: findAsset(assets, (name) => /win(?:dows)?-(?:x64|amd64)\.zip$/i.test(name)),
       linux: findAsset(
         assets,
         (name) => /\.tar\.gz$/i.test(name) && /linux/i.test(name) && /(x64|amd64)/i.test(name)
@@ -91,20 +89,24 @@ function normalizeRelease(release) {
   };
 }
 
-function downloadLink(asset, label, indent) {
+function downloadLink(asset, label, description, indent, recommended = false) {
   if (!asset) {
     return null;
   }
 
-  return `${indent}<a href="${escapeHtml(asset.browser_download_url)}">${label}</a>`;
+  const badge = recommended ? ' <span class="download-badge">Recommended</span>' : "";
+  const className = recommended ? ' class="recommended"' : "";
+  return `${indent}<a${className} href="${escapeHtml(asset.browser_download_url)}">${label}${badge}<small>${description}</small></a>`;
 }
 
 function latestReleaseCard(release, options = {}) {
   const indent = " ".repeat(options.indent || 10);
+  const linkIndent = `${indent}    `;
   const links = [
-    downloadLink(release.assets.windows, "Windows x64 ZIP", `${indent}    `),
-    downloadLink(release.assets.linux, "Linux x64 tar.gz", `${indent}    `),
-    downloadLink(release.assets.vscode, "VS Code extension VSIX", `${indent}    `)
+    downloadLink(release.assets.windowsStandalone, "Windows x64 &mdash; Standalone", "ZIP with GCC included", linkIndent, true),
+    downloadLink(release.assets.windows, "Windows x64 &mdash; Jik only", "Smaller ZIP, requires GCC or Clang", linkIndent),
+    downloadLink(release.assets.linux, "Linux x64", "tar.gz, requires GCC or Clang", linkIndent),
+    downloadLink(release.assets.vscode, "VS Code extension", "VSIX for Jik language support", linkIndent)
   ].filter(Boolean);
 
   const downloadGrid =
@@ -217,4 +219,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { linuxInstallCommands, normalizeRelease, replaceGeneratedBlock, vscodeInstallCommand };
+module.exports = { latestReleaseCard, linuxInstallCommands, normalizeRelease, replaceGeneratedBlock, vscodeInstallCommand };
