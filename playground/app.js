@@ -1,4 +1,5 @@
 import { examples } from './examples.js';
+import { readSharedSource, shareUrl, sourceLimit } from './share.js';
 import { indentSelection, highlightC } from './editor.js';
 
 const get = name => document.querySelector(`#playground-${name}`);
@@ -7,7 +8,7 @@ const highlight = get('highlight');
 const lineNumbers = text => Array.from({ length: text.split('\n').length }, (_, index) => index + 1).join('\n');
 function paintSource() {
   const code = highlight.querySelector('code');
-  if (source.value.length <= 65536) code.innerHTML = highlightJik(source.value) + '\n';
+  if (source.value.length <= sourceLimit) code.innerHTML = highlightJik(source.value) + '\n';
   else code.textContent = source.value + '\n';
   get('source-lines').textContent = lineNumbers(source.value);
   get('source-lines').scrollTop = source.scrollTop;
@@ -66,6 +67,7 @@ function clearOutput() {
   get('copy').textContent = 'Copy C';
 }
 function reset() {
+  get('link').hidden = true;
   clearOutput();
   get('diagnostics').textContent = '';
   get('messages').hidden = true;
@@ -73,21 +75,41 @@ function reset() {
 source.addEventListener('input', () => { edited = true; if (!active) { reset(); setStatus('Ready.', 'ready'); } });
 // Fragments stay in the browser; loading an example does not translate it.
 const incoming = new URLSearchParams(location.hash.slice(1));
+const shared = incoming.has('code');
 let imported = false;
-if (incoming.has('source')) {
-  const text = incoming.get('source');
-  if (new TextEncoder().encode(text).length <= 65536) {
+let importError = '';
+if (shared || incoming.has('source')) {
+  source.readOnly = true;
+  try {
+    const text = shared ? await readSharedSource(incoming.get('code')) : incoming.get('source');
+    if (new TextEncoder().encode(text).length > sourceLimit) throw new RangeError();
     source.value = text;
     const homepage = incoming.get('homepage')?.slice(0, 100);
-    get('loaded').textContent = homepage
+    get('loaded').textContent = shared ? 'Shared code' : homepage
       ? `Loaded from homepage: ${homepage}`
       : `Loaded from Examples: ${incoming.get('filename')?.slice(0, 100) || 'example'}`;
     get('loaded').hidden = false;
     get('example').value = '';
     selectedExample = '';
     imported = true;
+  } catch {
+    importError = shared && !window.DecompressionStream
+      ? 'This browser cannot decompress shared links.'
+      : 'Could not open the link. It may be incomplete, invalid or over 64 KiB.';
+  } finally {
+    source.readOnly = false;
   }
 }
+// Pasting a link into an already open playground can change only the fragment.
+window.addEventListener('hashchange', event => {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (!params.has('code') && !params.has('source')) return;
+  if (edited && !confirm('Replace your code with the linked program?')) {
+    history.replaceState(null, '', event.oldURL);
+    return;
+  }
+  location.reload();
+});
 paintSource();
 get('example').addEventListener('change', () => {
   if (!get('example').value) return;
@@ -108,6 +130,31 @@ function download(name, text) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 get('save').onclick = () => download('main.jik', source.value);
+const share = get('share');
+share.onclick = async () => {
+  const snapshot = source.value;
+  const link = get('link');
+  link.hidden = true;
+  share.disabled = true;
+  try {
+    const url = await shareUrl(location.href, snapshot, version.release);
+    const copied = await copyToClipboard(url);
+    if (active || source.value !== snapshot) return;
+    const warning = url.length > 2000 ? ' Some apps may truncate this long link. You can also send the .jik file.' : '';
+    if (!copied) {
+      link.value = url;
+      link.hidden = false;
+      link.focus();
+      link.select();
+    }
+    setStatus((copied ? 'Link copied!' : 'Copy the selected link manually.') + warning, copied ? 'success' : 'error');
+  } catch (error) {
+    setStatus(error instanceof RangeError ? 'Please keep the source within 64 KiB.'
+      : 'Could not create a link. Use Save .jik to share the file.', 'error');
+  } finally {
+    share.disabled = Boolean(active);
+  }
+};
 get('download').onclick = () => download('main.c', output.textContent);
 get('copy').onclick = async () => {
   const copied = await copyToClipboard(output.textContent);
@@ -145,14 +192,14 @@ function work(script, data, seconds, options) {
 }
 
 function busy(value) {
-  for (const id of ['run', 'generate', 'example', 'embed']) get(id).disabled = value;
+  for (const id of ['run', 'generate', 'example', 'embed', 'share']) get(id).disabled = value;
   get('cancel').hidden = !value;
   source.readOnly = value;
 }
 
 async function compile(run) {
   if (active || !version) return;
-  if (new TextEncoder().encode(source.value).length > 65536) { setStatus('Please keep the source under 64 KiB.', 'error'); return; }
+  if (new TextEncoder().encode(source.value).length > sourceLimit) { setStatus('Please keep the source within 64 KiB.', 'error'); return; }
   reset();
   showPanel(!run);
   busy(true);
@@ -194,12 +241,18 @@ try {
   if (!response.ok) throw new Error('Version unavailable');
   const versions = (await response.json()).filter(item => /^v\d+\.\d+\.\d+(?:-beta\.\d+)?$/.test(item.release) && item.buildId);
   if (!versions.length) throw new Error('No compilers available');
-  version = versions[0];
+  const requested = shared && imported && incoming.get('v');
+  version = versions.find(item => item.release === requested) || versions[0];
+  if (requested && version.release !== requested) {
+    get('loaded').textContent = 'Shared code uses an unavailable compiler. Using Jik ' + version.release + ' instead.';
+  }
   get('release').textContent = 'Jik ' + version.release;
   get('release').href = `https://github.com/jik-lang/jik/releases/tag/${version.release}`;
   get('release').hidden = false;
   busy(false);
-  setStatus(imported ? 'Example loaded. Select Run or Generate C.' : 'Ready.', 'ready');
+  if (importError) setStatus(importError, 'error');
+  else if (shared) setStatus('Shared code loaded. Select Run or Generate C.', 'ready');
+  else setStatus(imported ? 'Example loaded. Select Run or Generate C.' : 'Ready.', 'ready');
 } catch {
   version = undefined;
   setStatus('The compiler could not load. Please reload the page and try again.', 'error');

@@ -4,6 +4,19 @@
 **Generate C** stops after translation. Both use the same release of the Jik
 compiler and let visitors inspect and download the generated C.
 
+## Sharing code
+
+Select **Share** beside **Save .jik** to copy a snapshot of the editor and
+the current Jik release. Anyone with the link can read the source. Opening it
+loads the editor and waits for **Run** or **Generate C**. If the release is
+unavailable, the playground shows a warning and uses the latest listed release.
+
+The browser stores gzip-compressed UTF-8 source as Base64URL in the URL
+fragment (`#v=<release>&code=<data>`). Sharing requires no snippet server.
+The same 64 KiB source limit applies to shared links and compilation.
+For links over 2,000 characters, the playground warns that some apps may
+truncate the URL. Send the saved file if that happens.
+
 ## Playground dependencies and credits
 
 The website serves the compiler and execution tools from `assets/playground/`.

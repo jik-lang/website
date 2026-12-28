@@ -59,7 +59,14 @@
         </div>
         <div class="playground-editors">
           <div class="playground-panel example-panel">
-            <div class="playground-panel-heading"><label for="playground-source">Jik source</label><button id="playground-save" class="playground-text-button" type="button">Save .jik</button></div>
+          <div class="playground-panel-heading">
+            <label for="playground-source">Jik source</label>
+            <div class="playground-source-actions">
+              <button id="playground-share" class="playground-text-button" type="button" title="Copy a link containing the current code and Jik version" disabled>Share</button>
+              <button id="playground-save" class="playground-text-button" type="button">Save .jik</button>
+            </div>
+          </div>
+          <input id="playground-link" type="text" aria-label="Share link" readonly hidden>
             <div class="playground-source-editor">
             <pre id="playground-source-lines" class="playground-line-numbers" aria-hidden="true"></pre>
             <pre id="playground-highlight" aria-hidden="true"><code></code></pre>

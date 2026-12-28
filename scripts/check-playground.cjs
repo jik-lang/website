@@ -287,6 +287,60 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     })()`);
     assert.deepEqual(catalog.result.result.value, [], JSON.stringify(catalog));
     console.log('BROWSER PASS: all ' + links.length + ' linked examples translate');
+    const shared = await evaluate(`(async () => {
+      const get = name => document.querySelector('#playground-' + name);
+      const versions = await (await fetch('assets/playground/versions.json')).json();
+      const source = '// Živio 🌍 & + #\\n' + get('source').value;
+      get('source').value = source;
+      get('source').dispatchEvent(new Event('input'));
+      let href;
+      window.copyToClipboard = async text => { href = text; return true; };
+      await get('share').onclick();
+      const copied = get('status').textContent;
+      window.copyToClipboard = async () => false;
+      await get('share').onclick();
+      const manual = !get('link').hidden && get('link').value === href;
+      get('source').value = Array.from({ length: 2000 }, (_, i) => i).join(' ');
+      get('source').dispatchEvent(new Event('input'));
+      await get('share').onclick();
+      return { href, source, versions, copied, manual, warning: get('status').textContent };
+    })()`);
+    assert.equal(shared.result.exceptionDetails, undefined, JSON.stringify(shared.result.exceptionDetails));
+    const { href, source, versions, copied, manual, warning } = shared.result.result.value;
+    assert.match(warning, /truncate/);
+    assert.equal(copied, 'Link copied!');
+    assert.ok(manual);
+    const params = new URLSearchParams(new URL(href).hash.slice(1));
+    assert.equal(params.get('v'), versions[0].release);
+    async function openShare(link) {
+      await send('Page.navigate', { url: link });
+      for (let attempt = 0; attempt < 100; attempt++) {
+        await delay(50);
+        const page = await evaluate(`(() => {
+          const get = name => document.querySelector('#playground-' + name);
+          if (location.href !== ${JSON.stringify(link)} || !get('share') || get('share').disabled) return;
+          return { source: get('source').value, release: get('release').textContent,
+            label: get('loaded').textContent, state: get('status').dataset.state,
+            idle: !get('output').textContent && !get('result').textContent };
+        })()`);
+        if (page.result?.result?.value) return page.result.result.value;
+      }
+      assert.fail('Shared link did not load');
+    }
+    await send('Page.navigate', { url: 'about:blank' });
+    const snapshot = await openShare(href);
+    assert.equal(snapshot.source, source);
+    assert.ok(snapshot.idle && snapshot.state === 'ready');
+    if (versions.length > 1) {
+      params.set('v', versions[1].release);
+      assert.equal((await openShare(url + '?older#' + params)).release, 'Jik ' + versions[1].release);
+    }
+    params.set('v', 'missing');
+    const fallback = await openShare(url + '?missing#' + params);
+    assert.equal(fallback.release, 'Jik ' + versions[0].release);
+    assert.match(fallback.label, /unavailable/);
+    assert.equal((await openShare(url + '?invalid#code=broken')).state, 'error');
+    console.log('BROWSER PASS: sharing, manual copy, idle restore, compiler selection and invalid links');
     await send('Browser.close');
   } finally {
     socket?.close();

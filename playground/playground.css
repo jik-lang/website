@@ -42,5 +42,6 @@
 .playground-text-button[aria-pressed="true"] { background: #dce7f5; color: #1b2b43; border-color: #dce7f5; }
 #playground-result { white-space: pre-wrap; overflow-wrap: anywhere; }
 #playground-result:not([hidden]) ~ .playground-placeholder { left: 1rem; }
-#playground-c-actions { display: flex; gap: .5rem; }
+.playground-source-actions, #playground-c-actions { display: flex; gap: .5rem; }
+#playground-link { width: 100%; padding: .5rem; font: inherit; }
 .playground-editors + .playground-messages + p { margin-top: 1rem; color: var(--muted); font-size: .95rem; }
