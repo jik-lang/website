@@ -1,3 +1,4 @@
 cookbooks/
+.cache/
 showcase/missile-defence/README.md
 showcase/missile-defence/build.ps1
