@@ -46,7 +46,7 @@ To test the flow with fixtures:
 npm.cmd run update:test
 ```
 
-Commit `install.html`, `packages.html`, `examples.html`, and the generated `docs/` HTML files
+Commit `install.html`, `packages.html`, `examples.html`, `playground/examples.js`, and the generated `docs/` HTML files
 plus `assets/playground/` after regenerating them. The update scripts do not stage,
 commit, or push anything.
 
@@ -106,6 +106,11 @@ For a local compiler checkout, use `node scripts/update-examples.js --source ../
 All `.jik` files are included, with new files appearing under "More examples" until grouped
 in `scripts/update-examples.js`. Sources are embedded in the page, so browsing works offline
 and does not need GitHub requests from visitors. The modules example includes both files.
+
+The same update generates `playground/examples.js` from the examples listed in
+`playgroundIds` in `scripts/update-examples.js`. Hello World is the default.
+Run `npm.cmd run test:playground` to check that each starter matches the Examples
+page and runs with the bundled compiler.
 
 ## Files
 

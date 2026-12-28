@@ -25,4 +25,7 @@ test('fixture updates work without Emscripten and leave Playground assets alone'
   assert.match(output, /Updated website content \(fixtures\)/);
   assert.match(fs.readFileSync(path.join(temporary, 'install.html'), 'utf8'), /v0\.1\.0-alpha\.999/);
   assert.equal(fs.readFileSync(marker, 'utf8'), 'unchanged');
+  const starters = fs.readFileSync(path.join(temporary, 'playground/examples.js'), 'utf8');
+  assert.match(starters, /Hello, Jik!/);
+  assert.doesNotMatch(starters, /"fib"/);
 });

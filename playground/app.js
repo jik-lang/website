@@ -30,7 +30,6 @@ source.addEventListener('keydown', event => {
   source.dispatchEvent(new Event('input', { bubbles: true }));
 });
 source.addEventListener('blur', () => { leaveEditor = false; });
-paintSource();
 const output = get('output').querySelector('code');
 get('output').addEventListener('scroll', () => { get('output-lines').scrollTop = get('output').scrollTop; });
 const status = get('status');
@@ -38,6 +37,11 @@ let version;
 let active;
 let edited = false;
 let selectedExample = 'hello';
+for (const [id, example] of Object.entries(examples)) {
+  get('example').add(new Option(example.title, id));
+}
+get('example').value = selectedExample;
+source.value = examples[selectedExample].source;
 const setStatus = (text, state) => { status.textContent = text; status.dataset.state = state; };
 let showingC = false;
 function showPanel(c) {
@@ -74,7 +78,6 @@ if (incoming.has('source')) {
   const text = incoming.get('source');
   if (new TextEncoder().encode(text).length <= 65536) {
     source.value = text;
-    paintSource();
     const homepage = incoming.get('homepage')?.slice(0, 100);
     get('loaded').textContent = homepage
       ? `Loaded from homepage: ${homepage}`
@@ -85,11 +88,13 @@ if (incoming.has('source')) {
     imported = true;
   }
 }
+paintSource();
 get('example').addEventListener('change', () => {
   if (!get('example').value) return;
   if (edited && !confirm('Replace your code with this example?')) { get('example').value = selectedExample; return; }
   selectedExample = get('example').value;
-  source.value = examples[get('example').value];
+  source.value = examples[selectedExample].source;
+  source.scrollTop = source.scrollLeft = 0;
   get('loaded').hidden = true;
   paintSource();
   edited = false;

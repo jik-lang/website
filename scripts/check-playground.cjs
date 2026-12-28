@@ -50,32 +50,45 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     const check = await evaluate(`(async () => {
       const get = name => document.querySelector('#playground-' + name);
       const cases = ${JSON.stringify([...cases, cases[0]])};
-      const { examples } = await import('/playground/examples.js');
-      cases.push({ name: 'Regions example', source: examples.regions, ok: true, output: 'first action: ' });
       const results = [];
       const [latest] = await (await fetch('assets/playground/versions.json')).json();
       results.push({ name: 'Latest release displayed', pass: !get('version') &&
         get('release').textContent === 'Jik ' + latest.release && get('release').href.endsWith('/' + latest.release) });
-      for (const item of cases) {
-        get('source').value = item.source;
-        get('source').dispatchEvent(new Event('input'));
-        get('generate').click();
-        while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
-        results.push({ name: item.name, pass: get('status').dataset.state === (item.ok ? 'success' : 'error') && (item.ok ? get('output').textContent.includes(item.output) && !get('copy').disabled : !get('output').textContent && Boolean(get('diagnostics').textContent)) });
-      }
-      for (const [name, expected] of Object.entries({ hello: 'Hello, world!', strings: 'Hello from the library!', regions: 'first action: Open' })) {
-        get('source').value = examples[name];
-        get('source').dispatchEvent(new Event('input'));
-        get('embed').checked = name === 'strings';
+      const page = new DOMParser().parseFromString(await (await fetch('examples.html')).text(), 'text/html');
+      const picker = get('example');
+      const outputs = {
+        hello: 'Hello, world!', functions: '20 C = 68 F', vectors: 'passing count: 3',
+        variants: 'key: Key.ENTER', tables: 'red for 30 seconds', regions_basic: 'local scratch:',
+        error_handling: 'rejected count: -1', fib: 'fib_iter:'
+      };
+      const ids = Array.from(picker.options, option => option.value).filter(Boolean);
+      results.push({ name: 'Eight starters in order with Hello World selected',
+        pass: ids.join() === Object.keys(outputs).join() && picker.value === 'hello' });
+      for (const [name, expected] of Object.entries(outputs)) {
+        if (name !== 'hello') {
+          picker.value = name;
+          picker.dispatchEvent(new Event('change'));
+        }
+        const original = page.getElementById(name).querySelector('code.language-jik').textContent;
+        results.push({ name: 'Load ' + name + ' from Examples', pass: get('source').value === original &&
+          !get('output').textContent && !get('result').textContent && get('status').dataset.state === 'ready' });
+        get('embed').checked = name === 'functions';
         get('run').click();
         while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
-        const ran = !get('result').hidden && get('result').textContent.trim() === expected;
+        const ran = !get('result').hidden && get('result').textContent.includes(expected);
         const timing = get('status').textContent;
         results.push({ name: 'Separate timings for ' + name + ' — ' + timing,
           pass: /^Compiled in [0-9]+ ms[.] Ran in (<1|[1-9][0-9]*) ms[.]$/.test(timing) });
         get('output-label').click();
         results.push({ name: 'Run ' + name, pass: ran && !get('c-panel').hidden && !!get('output').textContent && !get('copy').disabled,
           diagnostics: get('diagnostics').textContent, output: get('result').textContent });
+      }
+      for (const item of cases) {
+        get('source').value = item.source;
+        get('source').dispatchEvent(new Event('input'));
+        get('generate').click();
+        while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
+        results.push({ name: item.name, pass: get('status').dataset.state === (item.ok ? 'success' : 'error') && (item.ok ? get('output').textContent.includes(item.output) && !get('copy').disabled : !get('output').textContent && Boolean(get('diagnostics').textContent)) });
       }
       get('source').value = 'func main():\\n    while true:\\n        println("output")\\n    end\\nend';
       get('source').dispatchEvent(new Event('input'));
