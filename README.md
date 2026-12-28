@@ -12,6 +12,9 @@ For the Playground, run `npm.cmd run preview` and open
 ## Build Shared Layout
 
 Shared navigation and footer live in `src/partials/`.
+The build also refreshes social previews from page titles and descriptions.
+Documentation pages use their introductory paragraph. The shared 1200 × 630
+image lives in `assets/jik-social.png`.
 
 After changing them, run:
 

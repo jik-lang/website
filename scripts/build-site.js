@@ -1,5 +1,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const { withSocialPreview } = require("./social-preview");
+
+const { sitePages } = require("./site-pages");
 
 const root = path.resolve(__dirname, "..");
 function read(relativePath) {
@@ -33,65 +36,26 @@ function localizeHeaderPaths(shell, pagePath) {
   });
 }
 
-function htmlFilesIn(directory) {
-  const entries = fs.readdirSync(path.join(root, directory), { withFileTypes: true });
-  return entries.flatMap((entry) => {
-    const relativePath = path.join(directory, entry.name);
-    return entry.isDirectory()
-      ? htmlFilesIn(relativePath)
-      : entry.isFile() && entry.name.endsWith(".html")
-        ? [relativePath]
-        : [];
-  });
-}
-
-const pages = [
-  ...fs.readdirSync(root, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".html"))
-    .map((entry) => entry.name),
-  ...htmlFilesIn("news"),
-];
-
-for (const pagePath of pages) {
+for (const pagePath of sitePages()) {
   const absolutePath = path.join(root, pagePath);
   let page = fs.readFileSync(absolutePath, "utf8");
 
-  page = replaceBlock(
-    page,
-    `${pagePath} header`,
-    /    <header class="site-header">[\s\S]*?    <\/header>/,
-    localizeHeaderPaths(header, pagePath)
-  );
+  if (!pagePath.startsWith("showcase" + path.sep)) {
+    page = replaceBlock(
+      page,
+      `${pagePath} header`,
+      /    <header class="site-header">[\s\S]*?    <\/header>/,
+      localizeHeaderPaths(header, pagePath)
+    );
 
-  page = replaceBlock(
-    page,
-    `${pagePath} footer`,
-    /    <footer class="site-footer">[\s\S]*?    <\/footer>/,
-    footer
-  );
+    page = replaceBlock(
+      page,
+      `${pagePath} footer`,
+      /    <footer class="site-footer">[\s\S]*?    <\/footer>/,
+      footer
+    );
+  }
 
-  fs.writeFileSync(absolutePath, page);
-  console.log(`Built ${pagePath}`);
-}
-
-for (const pagePath of htmlFilesIn("docs")) {
-  const absolutePath = path.join(root, pagePath);
-  let page = fs.readFileSync(absolutePath, "utf8");
-
-  page = replaceBlock(
-    page,
-    `${pagePath} header`,
-    /    <header class="site-header">[\s\S]*?    <\/header>/,
-    localizeHeaderPaths(header, pagePath)
-  );
-
-  page = replaceBlock(
-    page,
-    `${pagePath} footer`,
-    /    <footer class="site-footer">[\s\S]*?    <\/footer>/,
-    footer
-  );
-
-  fs.writeFileSync(absolutePath, page);
+  fs.writeFileSync(absolutePath, withSocialPreview(page, pagePath));
   console.log(`Built ${pagePath}`);
 }

@@ -4,17 +4,26 @@ const path = require("node:path");
 const test = require("node:test");
 
 const root = path.resolve(__dirname, "..");
-const siteDirectories = ["docs", "news"];
+const { sitePages } = require("../scripts/site-pages");
+const pages = sitePages();
+const { withSocialPreview } = require("../scripts/social-preview");
 
-function htmlFilesIn(directory) {
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const entryPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      return htmlFilesIn(entryPath);
+test("social previews are current and use public URLs", () => {
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(root, page), "utf8");
+    const url = page === "index.html" ? "" : page.replaceAll("\\", "/");
+    assert.ok(html.includes(`property="og:url" content="https://jik-lang.org/${url}"`), page);
+    assert.ok(html.includes('name="twitter:card" content="summary_large_image"'), page);
+    for (const [field, minimum] of [["title", 15], ["description", 30]]) {
+      const value = html.match(new RegExp(`property="og:${field}" content="([^"]+)"`))[1];
+      const length = value.replace(/&[\w#]+;/g, "x").length;
+      assert.ok(length >= minimum && length <= 250, `${page} ${field} length is ${length}`);
     }
-    return entry.isFile() && entry.name.endsWith(".html") ? [entryPath] : [];
-  });
-}
+    assert.equal(withSocialPreview(html, page), html, page);
+  }
+  const image = fs.readFileSync(path.join(root, "assets/jik-social.png"));
+  assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [1200, 630]);
+});
 
 function localTarget(fromFile, href) {
   const [pathAndQuery, hash = ""] = href.split("#", 2);
@@ -34,17 +43,10 @@ function localTarget(fromFile, href) {
 }
 
 test("all internal HTML links, homepage example links, assets, and anchors resolve", () => {
-  const rootPages = fs.readdirSync(root, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".html"))
-    .map((entry) => path.join(root, entry.name));
-  const pages = [
-    ...rootPages,
-    path.join(root, "script.js"),
-    ...siteDirectories.flatMap((directory) => htmlFilesIn(path.join(root, directory)))
-  ];
   const failures = [];
 
-  for (const page of pages) {
+  for (const file of [...pages, "script.js"]) {
+    const page = path.join(root, file);
     const source = fs.readFileSync(page, "utf8");
     const linkPattern = page.endsWith(".js") ? /docsHref:\s*"([^"]+)"/g : /(?:href|src)="([^"]+)"/g;
     for (const match of source.matchAll(linkPattern)) {

@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const https = require("node:https");
 const path = require("node:path");
+const { withSocialPreview } = require("./social-preview");
 
 const root = path.resolve(__dirname, "..");
 const repo = "jik-lang/jik";
@@ -619,7 +620,8 @@ async function main() {
   for (const page of pages) {
     const absoluteOutputPath = path.join(root, page.outputPath);
     fs.mkdirSync(path.dirname(absoluteOutputPath), { recursive: true });
-    fs.writeFileSync(absoluteOutputPath, renderPage(page, pages, header, footer));
+    const html = renderPage(page, pages, header, footer);
+    fs.writeFileSync(absoluteOutputPath, withSocialPreview(html, page.outputPath));
   }
 
   console.log(`Updated ${pages.length} documentation pages`);
