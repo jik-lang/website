@@ -115,7 +115,7 @@ async function main() {
               <div class="source-toolbar">
                 ${fileHeading}
                 <div class="source-actions">
-                  <button type="button" class="source-copy" hidden>Copy</button>${canPreview ? '\n                  <a class="source-playground" href="playground.html" hidden>Open in Playground</a>' : ''}
+                  <button type="button" class="source-copy" hidden>Copy</button>${canPreview ? '\n                  <a class="source-playground" href="playground.html" hidden></a>' : ''}
                 </div>
               </div>
               ${sourceFiles}

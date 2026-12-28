@@ -781,7 +781,7 @@ p {
   font: inherit;
 }
 
-#example-playground:not([hidden]) {
+.source-playground:not([hidden]) {
   display: grid;
   place-items: center;
   flex: none;
@@ -793,8 +793,8 @@ p {
   background: #223650;
 }
 
-#example-playground:hover,
-#example-playground:focus-visible {
+.source-playground:hover,
+.source-playground:focus-visible {
   border-color: #8fe1be;
   background: #29455a;
 }
@@ -1001,12 +1001,8 @@ p {
   font-size: 0.85rem;
 }
 
-.source-actions a,
 .source-copy {
   color: #c8d7e9;
-}
-
-.source-copy {
   padding: 0.2rem 0.5rem;
   border: 1px solid #49617f;
   border-radius: 4px;
@@ -1015,7 +1011,6 @@ p {
   font: inherit;
 }
 
-.source-actions a:hover,
 .source-copy:hover {
   color: #fff;
 }

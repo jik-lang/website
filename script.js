@@ -317,6 +317,11 @@ function populateExampleSelect() {
 function setPlaygroundLink(link, source, metadata) {
   const fragment = new URLSearchParams({ source, ...metadata });
   link.href = `playground.html#${fragment}`;
+  link.title = "Open in playground";
+  link.setAttribute("aria-label", link.title);
+  link.innerHTML = `<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+    <path d="M5 3a1 1 0 0 1 1.5-.86l11 7a1 1 0 0 1 0 1.72l-11 7A1 1 0 0 1 5 17Z"></path>
+  </svg>`;
   link.hidden = false;
 }
 

@@ -235,7 +235,13 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     }
     const linksResult = await evaluate(`(() => {
       if (document.querySelector('#modules\\\\/main .source-playground')) throw new Error('Multi-file example must not have a Playground link');
-      return [...document.querySelectorAll('.source-playground')].map(link => ({ href: link.href, source: link.closest('article').querySelector('code.language-jik').textContent }));
+      return [...document.querySelectorAll('.source-playground')].map(link => {
+        if (link.hidden || !link.querySelector('svg') || link.title !== 'Open in playground' ||
+            link.getAttribute('aria-label') !== link.title || !link.parentElement.querySelector('.source-copy:not([hidden])')) {
+          throw new Error('Expected a labeled Playground icon beside Copy');
+        }
+        return { href: link.href, source: link.closest('article').querySelector('code.language-jik').textContent };
+      });
     })()`);
     assert.equal(linksResult.result.exceptionDetails, undefined, JSON.stringify(linksResult));
     const links = linksResult.result.result.value;
