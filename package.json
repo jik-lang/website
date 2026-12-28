@@ -5,6 +5,9 @@
     "test": "node --test",
     "update": "node scripts/update-all.js",
     "update:examples": "node scripts/update-examples.js",
+    "update:playground": "node scripts/update-playground.cjs",
+    "preview": "node scripts/preview-site.cjs",
+    "test:playground": "node scripts/check-playground.cjs",
     "update:test": "node scripts/update-all.js --docs-source test/fixtures/docs --releases-source test/fixtures/github-releases.json --packages-source test/fixtures/jik-packages-readme.md --examples-source test/fixtures/examples"
   }
 }

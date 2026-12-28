@@ -13,12 +13,14 @@ const homepageExamples = {
     docsLabel: "Explore standard library",
     code: `use "jik/argparse"
 
-func main(args: Vec[String]):
+func main():
     parser := argparse::new("greet")
     parser.add_positional("name", "Person to greet.")
     parser.add_option("--formal", "-f", "Use a formal greeting.")
 
-    try parsed := parser.parse(args[1:]):
+    // Try removing "--formal" or changing the name.
+    args := ["--formal", "Ada"]
+    try parsed := parser.parse(args):
         name := parsed.positionals["name"]?
         formal := parsed.options["--formal"] is Some
         if formal:
@@ -45,8 +47,7 @@ end`
     ],
     docsHref: "docs/overview/17-error-handling.html",
     docsLabel: "Explore error handling",
-    code: `use "jik/io"
-use "jik/string"
+    code: `use "jik/string"
 
 throws func parse_port(text):
     port := try string::to_int(text)
@@ -56,16 +57,12 @@ throws func parse_port(text):
     return port
 end
 
-throws func load_port(path):
-    text := try io::read_file(path)
-    port := try parse_port(string::trim(text))
-    return port
-end
-
 func main():
     fallback := must parse_port("8080")
 
-    try port := load_port("server.port"):
+    // Change this to "443" to see the success path.
+    configured := "70000"
+    try port := parse_port(configured):
         println("listening on ", port)
     except:
         println(error_msg(), "; using port ", fallback)
@@ -305,10 +302,7 @@ const exampleTitle = document.querySelector("#example-title");
 const exampleDescription = document.querySelector("#example-description");
 const exampleBenefits = document.querySelector("#example-benefits");
 const exampleDocsLink = document.querySelector("#example-docs-link");
-const copyExample = document.querySelector("#copy-example");
-const copyFeedback = document.querySelector("#copy-feedback");
-let copyResetTimer;
-
+const examplePlayground = document.querySelector("#example-playground");
 function populateExampleSelect() {
   select.replaceChildren(
     ...homepageExampleOrder.map((name) => {
@@ -320,6 +314,12 @@ function populateExampleSelect() {
   );
 }
 
+function setPlaygroundLink(link, source, metadata) {
+  const fragment = new URLSearchParams({ source, ...metadata });
+  link.href = `playground.html#${fragment}`;
+  link.hidden = false;
+}
+
 function renderExample(name) {
   const example = homepageExamples[name];
 
@@ -328,6 +328,7 @@ function renderExample(name) {
   }
 
   code.innerHTML = highlightJik(example.code);
+  setPlaygroundLink(examplePlayground, example.code, { homepage: example.selectLabel });
   exampleEyebrow.textContent = example.eyebrow;
   exampleTitle.textContent = example.title;
   exampleDescription.textContent = example.description;
@@ -342,18 +343,9 @@ function renderExample(name) {
   exampleDocsLink.innerHTML = `${example.docsLabel} <span aria-hidden="true">&rarr;</span>`;
 }
 
-function resetCopyFeedback() {
-  clearTimeout(copyResetTimer);
-  copyExample.setAttribute("aria-label", "Copy current example");
-  copyFeedback.textContent = "";
-}
-
 if (select && code && exampleEyebrow && exampleTitle && exampleDescription && exampleBenefits && exampleDocsLink) {
   populateExampleSelect();
   select.addEventListener("change", () => {
-    if (copyExample && copyFeedback) {
-      resetCopyFeedback();
-    }
     renderExample(select.value);
   });
   renderExample(select.value);
@@ -379,30 +371,6 @@ async function copyToClipboard(text) {
       textArea.remove();
     }
   }
-}
-
-function showCopyResult(feedback, copied) {
-  copyExample.setAttribute("aria-label", copied ? "Example copied" : "Could not copy example");
-  copyFeedback.textContent = feedback;
-  clearTimeout(copyResetTimer);
-  copyResetTimer = setTimeout(() => {
-    resetCopyFeedback();
-  }, 2000);
-}
-
-if (select && copyExample && copyFeedback) {
-  copyExample.addEventListener("click", async () => {
-    const example = homepageExamples[select.value];
-    if (!example) {
-      return;
-    }
-
-    const copied = await copyToClipboard(example.code);
-    showCopyResult(
-      copied ? "Example copied to the clipboard." : "Could not copy the example to the clipboard.",
-      copied
-    );
-  });
 }
 
 document.querySelectorAll("code.language-jik").forEach((block) => {

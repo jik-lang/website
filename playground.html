@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jik Playground</title>
+    <meta
+      name="description"
+      content="Run Jik in your browser and inspect the generated C."
+    >
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="playground/playground.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="header-logo" href="index.html" aria-label="Jik home">
+          <img src="assets/jik-logo-mark.png" alt="">
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="site-navigation" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <nav id="site-navigation" class="site-nav" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="news.html">News</a>
+          <a href="install.html">Install</a>
+          <a href="playground.html">Playground</a>
+          <a href="examples.html">Examples</a>
+          <a href="docs/index.html">Docs</a>
+          <a href="packages.html">Packages</a>
+          <a href="https://github.com/jik-lang/jik">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="playground-page">
+      <section class="page-title-band">
+        <div class="container page-title">
+          <h1>Playground</h1>
+          <p>Run Jik and explore the C it generates. Your code stays in your browser.</p>
+        </div>
+      </section>
+      <section class="container playground-section" aria-label="Jik playground">
+        <noscript><p>Enable JavaScript to use the Playground.</p></noscript>
+        <div class="playground-toolbar">
+          <div class="playground-example"><label for="playground-example">Load example</label><select id="playground-example"><option value="">Choose an example</option><option value="hello" selected>Hello, world!</option><option value="strings">Standard library</option><option value="regions">Caller-owned results</option></select><span id="playground-loaded" hidden></span></div>
+          <div class="playground-version">
+            <a id="playground-release" hidden></a>
+          </div>
+        </div>
+        <div class="playground-actions">
+          <button id="playground-run" class="button primary" type="button" disabled>Run</button>
+          <button id="playground-generate" class="button secondary" type="button" disabled>Generate C</button>
+          <label class="playground-embed"><input id="playground-embed" type="checkbox"> Embed support library</label>
+          <button id="playground-cancel" class="button secondary" type="button" hidden>Cancel</button>
+          <span id="playground-status" role="status" aria-live="polite" data-state="loading">Loading compiler version...</span>
+        </div>
+        <div class="playground-editors">
+          <div class="playground-panel example-panel">
+            <div class="playground-panel-heading"><label for="playground-source">Jik source</label><button id="playground-save" class="playground-text-button" type="button">Save .jik</button></div>
+            <div class="playground-source-editor">
+            <pre id="playground-source-lines" class="playground-line-numbers" aria-hidden="true"></pre>
+            <pre id="playground-highlight" aria-hidden="true"><code></code></pre>
+            <textarea id="playground-source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="playground-editor-help">func main():
+    println("Hello, world!")
+end
+</textarea>
+            </div>
+            <span id="playground-editor-help" class="screen-reader-text">Tab indents; Shift+Tab removes indentation. Press Escape, then Tab to leave the editor.</span>
+          </div>
+          <div class="playground-panel example-panel">
+            <div class="playground-panel-heading"><div>
+              <button id="playground-show-result" class="playground-text-button" type="button" aria-pressed="true">Output</button>
+              <button id="playground-output-label" class="playground-text-button" type="button" aria-pressed="false">Generated C</button>
+            </div><div id="playground-c-actions" hidden><button id="playground-copy" class="playground-text-button" type="button" disabled>Copy C</button><button id="playground-download" class="playground-text-button" type="button" disabled>Save .c</button></div></div>
+            <pre id="playground-result" aria-labelledby="playground-show-result" tabindex="0"></pre>
+            <div class="playground-output-editor" id="playground-c-panel" hidden>
+            <pre id="playground-output-lines" class="playground-line-numbers" aria-hidden="true"></pre>
+            <pre id="playground-output" aria-labelledby="playground-output-label" tabindex="0"><code></code></pre>
+            </div>
+            <p id="playground-placeholder" class="playground-placeholder">Select Run to see program output.</p>
+          </div>
+        </div>
+        <div id="playground-messages" class="playground-messages" hidden><h2>Messages</h2><pre id="playground-diagnostics" tabindex="0"></pre></div>
+        <p>Run downloads about 18 MB of extra tools on first use. For interactive input or native libraries, <a href="https://codespaces.new/jik-lang/try-jik?quickstart=1">open Jik in GitHub Codespaces</a> or <a href="install.html">install Jik</a>.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>&copy; 2026 Radovan Horvat. Jik is MIT licensed.</span>
+        <span>
+          Contact: <a href="mailto:contact@jik-lang.org">contact@jik-lang.org</a>
+          &middot;
+          <a href="https://discord.gg/cnA8X5yKeA">Discord</a>
+          &middot;
+          <a href="https://github.com/jik-lang/jik/issues">Report an issue</a>
+        </span>
+        <iframe src="https://github.com/sponsors/radovanhorvat/button" title="Sponsor radovanhorvat" height="32" width="114" style="border: 0; border-radius: 6px;"></iframe>
+      </div>
+    </footer>
+    <script src="script.js"></script>
+    <script src="playground/app.js" type="module"></script>
+  </body>
+</html>

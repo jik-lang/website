@@ -761,14 +761,17 @@ p {
 }
 
 .example-picker {
-  display: grid;
+  display: flex;
+  align-items: center;
   width: 100%;
-  gap: 0.35rem;
+  gap: 0.65rem;
   padding: 0.65rem;
   font-weight: 700;
 }
 
 .example-picker select {
+  flex: 1;
+  min-width: 0;
   min-height: 2.25rem;
   padding: 0.25rem 0.5rem;
   color: var(--text);
@@ -778,50 +781,22 @@ p {
   font: inherit;
 }
 
-.copy-example {
-  position: absolute;
-  top: 0.75rem;
-  right: 1.5rem;
-  z-index: 1;
-  display: inline-flex;
+#example-playground:not([hidden]) {
+  display: grid;
+  place-items: center;
+  flex: none;
   width: 2.25rem;
   height: 2.25rem;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  color: #aebfd2;
-  background: #1b2b43;
-  border: 1px solid #394d69;
+  border: 1px solid #465d7d;
   border-radius: 4px;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 700;
-  opacity: 0;
-  pointer-events: none;
-  transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+  color: #8fe1be;
+  background: #223650;
 }
 
-.copy-example svg {
-  width: 1.2rem;
-  height: 1.2rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-}
-
-.example-code-area:hover .copy-example,
-.copy-example:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.copy-example:hover,
-.copy-example:focus-visible {
-  color: #fff;
-  background: #2b4667;
-  border-color: #8db4e5;
+#example-playground:hover,
+#example-playground:focus-visible {
+  border-color: #8fe1be;
+  background: #29455a;
 }
 
 .screen-reader-text {
@@ -1679,12 +1654,5 @@ p {
 
   .docs-content h1 {
     font-size: 2rem;
-  }
-}
-
-@media (hover: none) {
-  .copy-example {
-    opacity: 1;
-    pointer-events: auto;
   }
 }

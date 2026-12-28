@@ -44,6 +44,11 @@
     const filePicker = article.querySelector(".source-file-select");
     const sourceFiles = [...article.querySelectorAll(".source-file")];
     const selectedSource = () => sourceFiles.find((sourceFile) => !sourceFile.hidden);
+    const playgroundLink = article.querySelector('.source-playground');
+    if (playgroundLink) {
+      const file = selectedSource();
+      setPlaygroundLink(playgroundLink, file.querySelector('code.language-jik').textContent, { filename: file.dataset.sourceFile });
+    }
 
     if (filePicker) {
       filePicker.hidden = false;

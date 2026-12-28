@@ -1,0 +1,277 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const serve = require('./preview-site.cjs');
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+(async () => {
+  const deadline = setTimeout(() => { console.error('Browser check exceeded two minutes.'); process.exit(1); }, 120000);
+  deadline.unref();
+  const browserPath = process.env.PREVIEW_BROWSER;
+  if (!browserPath) throw new Error('Set PREVIEW_BROWSER to a Chrome or Edge executable.');
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'jik-preview-browser-'));
+  const server = serve(0);
+  await new Promise(resolve => server.once('listening', resolve));
+  const browser = spawn(browserPath, ['--headless=new', '--no-first-run', '--no-default-browser-check',
+    '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore', windowsHide: true });
+  let socket;
+  try {
+    const activePort = path.join(profile, 'DevToolsActivePort');
+    for (let attempt = 0; !fs.existsSync(activePort) && attempt < 150; attempt++) await delay(200);
+    const port = fs.readFileSync(activePort, 'utf8').split('\n')[0];
+    const url = `http://127.0.0.1:${server.address().port}/playground.html`;
+    console.log('Browser started; opening preview.');
+    const target = await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(url)}`, { method: 'PUT', signal: AbortSignal.timeout(10000) }).then(response => response.json());
+    socket = new WebSocket(target.webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
+    let id = 0;
+    const pending = new Map();
+    socket.onmessage = event => {
+      const message = JSON.parse(event.data);
+      if (message.id) {
+        const resolve = pending.get(message.id);
+        pending.delete(message.id);
+        resolve(message);
+      }
+    };
+    const send = (method, params = {}) => new Promise(resolve => {
+      pending.set(++id, resolve);
+      socket.send(JSON.stringify({ id, method, params }));
+    });
+    const evaluate = expression => send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, timeout: 90000 });
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const ready = await evaluate('document.querySelector("#playground-status")?.dataset.state === "ready"');
+      if (ready.result?.result?.value) break;
+      await delay(100);
+    }
+    const cases = require('../test/fixtures/playground-cases.json');
+    const check = await evaluate(`(async () => {
+      const get = name => document.querySelector('#playground-' + name);
+      const cases = ${JSON.stringify([...cases, cases[0]])};
+      const { examples } = await import('/playground/examples.js');
+      cases.push({ name: 'Regions example', source: examples.regions, ok: true, output: 'first action: ' });
+      const results = [];
+      const [latest] = await (await fetch('assets/playground/versions.json')).json();
+      results.push({ name: 'Latest release displayed', pass: !get('version') &&
+        get('release').textContent === 'Jik ' + latest.release && get('release').href.endsWith('/' + latest.release) });
+      for (const item of cases) {
+        get('source').value = item.source;
+        get('source').dispatchEvent(new Event('input'));
+        get('generate').click();
+        while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
+        results.push({ name: item.name, pass: get('status').dataset.state === (item.ok ? 'success' : 'error') && (item.ok ? get('output').textContent.includes(item.output) && !get('copy').disabled : !get('output').textContent && Boolean(get('diagnostics').textContent)) });
+      }
+      for (const [name, expected] of Object.entries({ hello: 'Hello, world!', strings: 'Hello from the library!', regions: 'first action: Open' })) {
+        get('source').value = examples[name];
+        get('source').dispatchEvent(new Event('input'));
+        get('embed').checked = name === 'strings';
+        get('run').click();
+        while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
+        const ran = !get('result').hidden && get('result').textContent.trim() === expected;
+        const timing = get('status').textContent;
+        results.push({ name: 'Separate timings for ' + name + ' — ' + timing,
+          pass: /^Compiled in [0-9]+ ms[.] Ran in (<1|[1-9][0-9]*) ms[.]$/.test(timing) });
+        get('output-label').click();
+        results.push({ name: 'Run ' + name, pass: ran && !get('c-panel').hidden && !!get('output').textContent && !get('copy').disabled,
+          diagnostics: get('diagnostics').textContent, output: get('result').textContent });
+      }
+      get('source').value = 'func main():\\n    while true:\\n        println("output")\\n    end\\nend';
+      get('source').dispatchEvent(new Event('input'));
+      get('run').click();
+      while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
+      results.push({ name: 'Run output limit', pass: get('diagnostics').textContent.includes('Output limit') &&
+        get('status').dataset.state === 'error' && !get('copy').disabled, diagnostics: get('diagnostics').textContent });
+      get('source').value = 'func main():\\n    while true:\\n        x := 1\\n    end\\nend';
+      get('source').dispatchEvent(new Event('input'));
+      get('run').click();
+      while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
+      results.push({ name: 'Run timeout', pass: get('diagnostics').textContent.includes('Timed out after 5 seconds') &&
+        !get('run').disabled, diagnostics: get('diagnostics').textContent });
+      get('generate').click(); get('cancel').click();
+      while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
+      results.push({ name: 'Cancel', pass: get('status').dataset.state === 'cancelled' && !get('generate').disabled });
+      get('source').value = 'x'.repeat(65537); get('source').dispatchEvent(new Event('input')); get('generate').click();
+      results.push({ name: 'Input size limit', pass: get('status').textContent.includes('64 KiB') });
+      return results;
+    })()`);
+    assert.equal(check.result.exceptionDetails, undefined, JSON.stringify(check));
+    for (const result of check.result.result.value) { assert.ok(result.pass, JSON.stringify(result)); console.log('BROWSER PASS: ' + result.name); }
+    const editor = await evaluate(`(() => {
+      const source = document.querySelector('#playground-source');
+      source.value = ${JSON.stringify(cases[0].source)};
+      source.dispatchEvent(new Event('input'));
+      source.focus(); source.setSelectionRange(0, 0);
+      const spans = document.querySelectorAll('#playground-highlight .tok-keyword, #playground-highlight .tok-string');
+      return spans.length >= 2 && document.querySelector('#playground-highlight').textContent === source.value + '\\n';
+    })()`);
+    assert.equal(editor.result.result.value, true, 'Jik must highlight without changing text');
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    const tab = await evaluate('document.querySelector("#playground-source").value.startsWith("    func")');
+    assert.equal(tab.result.result.value, true, 'Tab must indent');
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', modifiers: 8, windowsVirtualKeyCode: 9 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', modifiers: 8, windowsVirtualKeyCode: 9 });
+    const outdent = await evaluate('document.querySelector("#playground-source").value.startsWith("func")');
+    assert.equal(outdent.result.result.value, true, 'Shift+Tab must outdent');
+    const cHighlight = await evaluate(`(async () => {
+      document.querySelector('#playground-generate').click();
+      while (document.querySelector('#playground-status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
+      return Boolean(document.querySelector('#playground-output .tok-keyword')) && document.querySelector('#playground-output').textContent.includes('Hello, world!');
+    })()`);
+    assert.equal(cHighlight.result.result.value, true, 'C must highlight without changing text');
+    console.log('BROWSER PASS: editor Tab/Shift+Tab and Jik/C highlighting');
+    const embedded = await evaluate(`(async () => {
+      const get = name => document.querySelector('#playground-' + name);
+      get('embed').click();
+      const cleared = !get('output').textContent;
+      get('generate').click();
+      while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
+      const c = get('output').textContent;
+      const success = get('status').dataset.state === 'success' && c.includes('void\\njik_die(') && !c.includes('#include "core.h"');
+      get('embed').click();
+      get('generate').click();
+      while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
+      return cleared && success && get('output').textContent.includes('#include "core.h"');
+    })()`);
+    assert.equal(embedded.result.result.value, true, 'Embed support library must work, clear stale output, and switch back');
+    console.log('BROWSER PASS: embed support library on/off');
+    const lines = await evaluate(`(() => {
+      const source = document.querySelector('#playground-source');
+      const output = document.querySelector('#playground-output');
+      const sourceLines = document.querySelector('#playground-source-lines');
+      const outputLines = document.querySelector('#playground-output-lines');
+      const outputCount = outputLines.textContent.split('\\n').length === output.textContent.split('\\n').length;
+      source.value = Array.from({ length: 120 }, (_, i) => '// line ' + i).join('\\n');
+      source.dispatchEvent(new Event('input'));
+      source.scrollTop = 240;
+      source.dispatchEvent(new Event('scroll'));
+      return outputCount && sourceLines.textContent.split('\\n').length === 120 && sourceLines.scrollTop === source.scrollTop && source.scrollTop > 0 && !output.textContent;
+    })()`);
+    assert.equal(lines.result.result.value, true, 'Line numbers must count lines, follow scrolling, and stay separate from code');
+    console.log('BROWSER PASS: line numbers and scroll synchronization');
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    const mobile = await evaluate('document.documentElement.scrollWidth <= window.innerWidth');
+    assert.equal(mobile.result.result.value, true, 'Playground must not overflow on a narrow screen');
+    console.log('BROWSER PASS: narrow layout');
+    const controlsFit = await evaluate(`(() => {
+      const button = document.querySelector('#playground-download').getBoundingClientRect();
+      const panel = document.querySelector('#playground-output').closest('.playground-panel').getBoundingClientRect();
+      return button.right <= panel.right && button.left >= panel.left;
+    })()`);
+    assert.equal(controlsFit.result.result.value, true, 'Output toolbar must fit inside its panel');
+    const hiddenCancel = await evaluate('getComputedStyle(document.querySelector("#playground-cancel")).display === "none"');
+    assert.equal(hiddenCancel.result.result.value, true, 'Cancel must be hidden while idle');
+    if (process.argv.includes('--screenshot')) {
+      await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+      await evaluate(`(async () => {
+        const source = document.querySelector('#playground-source');
+        source.value = ${JSON.stringify(cases[0].source)};
+        source.dispatchEvent(new Event('input'));
+        document.querySelector('#playground-generate').click();
+        while (document.querySelector('#playground-status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
+      })()`);
+      const capture = await send('Page.captureScreenshot', { format: 'png' });
+      const folder = path.resolve(__dirname, '../.cache/playground');
+      fs.mkdirSync(folder, { recursive: true });
+      fs.writeFileSync(path.join(folder, 'desktop.png'), Buffer.from(capture.result.data, 'base64'));
+    }
+    const homepageOutputs = {
+      regions: 'Label: region-based-memory!', inference: '32 68 98.6', cli: 'Good day, Ada.',
+      variants: 'first value: 10', errors: 'using port 8080'
+    };
+    for (const [name, expected] of Object.entries(homepageOutputs)) {
+      const width = name === 'regions' ? 320 : 1440;
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
+      await send('Page.navigate', { url: new URL('index.html', url).href });
+      for (let attempt = 0; attempt < 100; attempt++) {
+        if ((await evaluate('!!document.querySelector("#example-playground:not([hidden])")')).result.result.value) break;
+        await delay(50);
+      }
+      const home = await evaluate(`(() => {
+        const select = document.querySelector('#example-select');
+        select.value = ${JSON.stringify(name)};
+        select.dispatchEvent(new Event('change'));
+        const link = document.querySelector('#example-playground');
+        const panel = select.closest('.example-panel').getBoundingClientRect();
+        const rect = link.getBoundingClientRect();
+        return { href: link.href, label: select.selectedOptions[0].textContent,
+          source: document.querySelector('#example-code').textContent,
+          fits: rect.width > 0 && rect.left >= select.getBoundingClientRect().right &&
+            rect.right <= Math.min(panel.right, innerWidth) && rect.top < select.getBoundingClientRect().bottom };
+      })()`);
+      const example = home.result.result.value;
+      assert.ok(example.fits, name + ' link must fit its panel');
+      await send('Page.navigate', { url: example.href });
+      for (let attempt = 0; attempt < 100; attempt++) {
+        if ((await evaluate('document.querySelector("#playground-status")?.dataset.state === "ready"')).result.result.value) break;
+        await delay(50);
+      }
+      const run = await evaluate(`(async () => {
+        const get = id => document.querySelector('#playground-' + id);
+        const initial = { source: get('source').value, label: get('loaded').textContent,
+          idle: !get('output').textContent && !get('result').textContent && get('status').dataset.state === 'ready' };
+        for (const action of ['generate', 'run']) {
+          get(action).click();
+          while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
+          if (get('status').dataset.state !== 'success' || !get('output').textContent)
+            throw new Error(action + ': ' + get('diagnostics').textContent);
+        }
+        return { ...initial, output: get('result').textContent };
+      })()`);
+      assert.equal(run.result.exceptionDetails, undefined, JSON.stringify(run.result.exceptionDetails));
+      const result = run.result.result.value;
+      assert.equal(result.source, example.source);
+      assert.equal(result.label, 'Loaded from homepage: ' + example.label);
+      assert.ok(result.idle && result.output.includes(expected), name + ': ' + result.output);
+      console.log('BROWSER PASS: homepage ' + name + ' opens, generates C and runs');
+    }
+    await send('Page.navigate', { url: new URL('examples.html', url).href });
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const ready = await evaluate('Boolean(document.querySelector(".examples-browser.is-ready"))');
+      if (ready.result?.result?.value) break;
+      await delay(100);
+    }
+    const linksResult = await evaluate(`(() => {
+      if (document.querySelector('#modules\\\\/main .source-playground')) throw new Error('Multi-file example must not have a Playground link');
+      return [...document.querySelectorAll('.source-playground')].map(link => ({ href: link.href, source: link.closest('article').querySelector('code.language-jik').textContent }));
+    })()`);
+    assert.equal(linksResult.result.exceptionDetails, undefined, JSON.stringify(linksResult));
+    const links = linksResult.result.result.value;
+    assert.ok(links.length > 0);
+    for (const link of links) assert.equal(new URLSearchParams(new URL(link.href).hash.slice(1)).get('source'), link.source);
+    await send('Page.navigate', { url: links[0].href });
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const ready = await evaluate('document.querySelector("#playground-status")?.dataset.state === "ready"');
+      if (ready.result?.result?.value) break;
+      await delay(100);
+    }
+    const imported = await evaluate('({ source: document.querySelector("#playground-source").value, output: document.querySelector("#playground-output").textContent, disabledOptions: document.querySelectorAll("#playground-example option:disabled").length, loaded: document.querySelector("#playground-loaded").textContent, selected: document.querySelector("#playground-example").value })');
+    assert.equal(imported.result.result.value.source, links[0].source);
+    assert.equal(imported.result.result.value.output, '');
+    assert.equal(imported.result.result.value.disabledOptions, 0);
+    assert.equal(imported.result.result.value.selected, '');
+    assert.ok(imported.result.result.value.loaded.includes('Loaded from Examples:'));
+    console.log('BROWSER PASS: Examples link opens the exact source without auto-translating');
+    const catalog = await evaluate(`(async () => {
+      const links = ${JSON.stringify(links)};
+      const failures = [];
+      for (const link of links) {
+        const source = document.querySelector('#playground-source');
+        source.value = link.source; source.dispatchEvent(new Event('input'));
+        document.querySelector('#playground-generate').click();
+        while (document.querySelector('#playground-status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
+        if (document.querySelector('#playground-status').dataset.state !== 'success') failures.push(document.querySelector('#playground-diagnostics').textContent);
+      }
+      return failures;
+    })()`);
+    assert.deepEqual(catalog.result.result.value, [], JSON.stringify(catalog));
+    console.log('BROWSER PASS: all ' + links.length + ' linked examples translate');
+    await send('Browser.close');
+  } finally {
+    socket?.close();
+    browser.kill();
+    server.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

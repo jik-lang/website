@@ -96,6 +96,9 @@ async function main() {
     const filenames = id === "modules/main"
       ? ["modules/main.jik", "modules/stats.jik"]
       : [filename];
+    const sourceText = sources.get(filename).replaceAll("\r\n", "\n").replace(/[ \t]+$/gm, "");
+    const imports = [...sourceText.matchAll(/^\s*use\s+"([^"]+)"/gm)].map(match => match[1]);
+    const canPreview = filenames.length === 1 && Buffer.byteLength(sourceText, "utf8") <= 65536 && imports.every(name => name.startsWith("jik/"));
     const fileHeading = filenames.length === 1
       ? `<h2>${filename}</h2>`
       : `<select class="source-file-select" aria-label="Source file" hidden>
@@ -112,7 +115,7 @@ async function main() {
               <div class="source-toolbar">
                 ${fileHeading}
                 <div class="source-actions">
-                  <button type="button" class="source-copy" hidden>Copy</button>
+                  <button type="button" class="source-copy" hidden>Copy</button>${canPreview ? '\n                  <a class="source-playground" href="playground.html" hidden>Open in Playground</a>' : ''}
                 </div>
               </div>
               ${sourceFiles}

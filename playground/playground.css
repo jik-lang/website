@@ -1,0 +1,46 @@
+.playground-section { padding-block: 2rem 3rem; }
+.playground-page [hidden] { display: none !important; }
+.playground-page .page-title { padding-block: 2rem 1rem; }
+.playground-page .container { width: min(100% - 48px, 1680px); }
+.playground-toolbar, .playground-panel-heading, .playground-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.playground-toolbar { margin-bottom: 1rem; }
+.playground-example, .playground-version { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+#playground-loaded { font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
+.playground-toolbar select { max-width: 100%; font: inherit; color: var(--text); border: 1px solid var(--line); background: var(--panel); padding: .5rem .75rem; border-radius: 4px; }
+#playground-release { font-size: .9rem; }
+.playground-editors { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 1rem; }
+.playground-panel { --code-bg: #20242c; --text: #f2f4f8; --line: #303745; --muted: #9aa4b2; --link: #8cb8ff; display: block; min-width: 0; position: relative; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--code-bg); color: var(--text); color-scheme: dark; }
+.playground-panel-heading { min-height: 3.25rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); background: #1b2b43; color: #dce7f5; font: .95rem ui-monospace, SFMono-Regular, Consolas, monospace; }
+.playground-text-button { font: inherit; font-size: .85rem; background: transparent; border: 1px solid #49617f; border-radius: 4px; padding: .2rem .5rem; color: #c8d7e9; cursor: pointer; }
+.playground-text-button:hover { color: #fff; }
+.playground-panel textarea, #playground-result, #playground-output { width: 100%; height: 29rem; margin: 0; padding: 1rem; border: 0; border-radius: 0; font: 14px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text); background: var(--code-bg); tab-size: 4; white-space: pre; overflow: auto; }
+.playground-panel textarea { display: block; resize: vertical; min-height: 15rem; }
+.playground-source-editor, .playground-output-editor { position: relative; height: 29rem; --gutter-width: 3.5rem; }
+#playground-highlight, .playground-source-editor textarea { position: absolute; inset: 0; height: 100%; margin: 0; padding: 1rem; border: 0; font: 14px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 4; white-space: pre; overflow: auto; }
+#playground-highlight { pointer-events: none; border-radius: 0; }
+#playground-highlight code { font: inherit; }
+#playground-highlight span { font-weight: inherit; }
+.playground-source-editor textarea { color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--text); background: transparent; resize: none; }
+.playground-source-editor textarea::selection { background: rgb(39 103 172 / 25%); }
+.playground-source-editor textarea, #playground-highlight { left: var(--gutter-width); width: calc(100% - var(--gutter-width)); }
+#playground-output { margin-left: var(--gutter-width); width: calc(100% - var(--gutter-width)); height: 100%; }
+.playground-line-numbers { position: absolute; inset: 0 auto 0 0; width: var(--gutter-width); height: 100%; margin: 0; padding: 1rem .6rem 1rem .3rem; border: 0; border-right: 1px solid var(--line); border-radius: 0; color: var(--muted); background: var(--code-bg); font: 14px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; text-align: right; white-space: pre; overflow: hidden; user-select: none; pointer-events: none; }
+#playground-output code { font: inherit; }
+.playground-panel textarea, #playground-highlight, #playground-output, .playground-line-numbers { font-size: .95rem; line-height: 1.5; padding-top: 1.25rem; padding-bottom: 1.25rem; }
+.playground-placeholder { position: absolute; top: 4rem; left: 4.5rem; right: 1rem; margin: 0; color: var(--muted); pointer-events: none; font-size: .95rem; }
+.playground-actions { justify-content: flex-start; margin-bottom: 1rem; }
+.playground-embed { display: inline-flex; align-items: center; gap: .5rem; font-size: .95rem; cursor: pointer; }
+.playground-embed input { width: 1rem; height: 1rem; accent-color: var(--link); }
+#playground-status { color: var(--muted); font-size: .95rem; }
+#playground-status[data-state="error"] { color: #a72d2d; }
+.playground-messages h2 { font-size: 1.1rem; margin-bottom: .5rem; }
+#playground-diagnostics { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
+.playground-page button:disabled { opacity: .45; cursor: default; }
+.playground-page :focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+@media (max-width: 800px) { .playground-editors { grid-template-columns: 1fr; } .playground-source-editor, .playground-output-editor, #playground-result { height: 21rem; } .playground-source-editor textarea { height: 100%; } }
+
+.playground-text-button[aria-pressed="true"] { background: #dce7f5; color: #1b2b43; border-color: #dce7f5; }
+#playground-result { white-space: pre-wrap; overflow-wrap: anywhere; }
+#playground-result:not([hidden]) ~ .playground-placeholder { left: 1rem; }
+#playground-c-actions { display: flex; gap: .5rem; }
+.playground-editors + .playground-messages + p { margin-top: 1rem; color: var(--muted); font-size: .95rem; }

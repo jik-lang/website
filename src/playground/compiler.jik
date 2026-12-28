@@ -1,0 +1,35 @@
+//! Browser-only driver: fixed virtual paths, without native build commands.
+use "../../../jik/src/jik/compiler"
+use "../../../jik/src/jik/codegen/codegen"
+use "jik/io"
+
+throws func translate(comp: compiler::Compiler, embed_core: bool):
+    sid := try compiler::analyze(comp)
+    options := codegen::Options{}
+    if embed_core:
+        core := try io::read_file("/support/core.h", .options)
+        options.core_source = Some{core}[.options]
+    end
+    translation := try codegen::generate(comp.program, sid, options, .comp)
+    try io::write_file(comp.config.output_path, translation)
+end
+
+func main(args):
+    comp := compiler::Compiler{
+        config = compiler::Config{
+            input_path = "/work/input.jik",
+            output_path = "/work/output.c"
+        }
+    }
+    comp.program.sources.stdlib_path = "/jiklib"
+    try translate(comp, len(args) > 1 and args[1] == "--embed-core"):
+    except:
+        if comp.program.diagnostics.error_count > 0:
+            comp.print_diagnostics()
+        else:
+            println(error_msg())
+        end
+        return 1
+    end
+    return 0
+end

@@ -25,6 +25,7 @@
           <a href="index.html">Home</a>
           <a href="news.html">News</a>
           <a href="install.html">Install</a>
+          <a href="playground.html">Playground</a>
           <a href="examples.html">Examples</a>
           <a href="docs/index.html">Docs</a>
           <a href="packages.html">Packages</a>
@@ -45,6 +46,7 @@
           </p>
           <p class="links cta-links">
             <a class="button primary" href="install.html#latest">Download latest release</a>
+            <a class="button secondary" href="playground.html">Try the Playground</a>
             <a
               class="button secondary"
               href="https://codespaces.new/jik-lang/try-jik?quickstart=1"
@@ -75,22 +77,20 @@
             <label class="example-picker-label" for="example-select">Choose an example</label>
             <div class="example-panel">
               <div class="example-picker">
-              <select id="example-select">
-                <option value="regions">Caller-owned results</option>
-                <option value="inference">Type inference</option>
-                <option value="cli">Standard library</option>
-                <option value="variants">Variants and match</option>
-                <option value="errors">Error handling</option>
-              </select>
-              </div>
-              <span id="copy-feedback" class="screen-reader-text" aria-live="polite"></span>
-              <div class="example-code-area">
-                <button id="copy-example" class="copy-example" type="button" aria-label="Copy current example" aria-describedby="copy-feedback" title="Copy current example">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <rect x="9" y="9" width="10" height="10" rx="1"></rect>
-                    <path d="M15 9V6a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h3"></path>
+                <select id="example-select">
+                  <option value="regions">Caller-owned results</option>
+                  <option value="inference">Type inference</option>
+                  <option value="cli">Standard library</option>
+                  <option value="variants">Variants and match</option>
+                  <option value="errors">Error handling</option>
+                </select>
+                <a id="example-playground" href="playground.html" title="Open in playground" aria-label="Open in playground" hidden>
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path d="M5 3a1 1 0 0 1 1.5-.86l11 7a1 1 0 0 1 0 1.72l-11 7A1 1 0 0 1 5 17Z"></path>
                   </svg>
-                </button>
+                </a>
+              </div>
+              <div class="example-code-area">
                 <pre class="code-block"><code id="example-code" class="language-jik"></code></pre>
               </div>
             </div>
@@ -170,10 +170,10 @@
             <h2>News</h2>
           </div>
           <article class="home-news-item">
-            <p class="news-date">Published <time datetime="2026-12-26">December 26, 2026</time></p>
-            <h3><a href="news/beta-3.html">Jik v0.1.0-beta.3 is out &mdash; GCC included on Windows</a></h3>
+            <p class="news-date">Published <time datetime="2026-12-28">December 28, 2026</time></p>
+            <h3><a href="news/playground.html">Try Jik directly in your browser</a></h3>
             <p>
-              The standalone Windows x64 ZIP now includes GCC. You can build and run Jik programs without installing a separate C compiler.
+              Edit and run examples in the new Playground, then see the C that Jik generates.
             </p>
           </article>
         </div>
@@ -183,14 +183,12 @@
         <div class="container section">
           <h2>Status</h2>
           <p>
-              Jik has entered beta with v0.1.0-beta.0. Development focuses on stability,
-              new language features, and standard library growth. With development
-              now happening in Jik and the C seed compiler frozen, adding new features
-              is much easier.
-              Bugs and changes are still expected during beta.
+            Jik is in beta and under active development. Current work focuses on
+            compiler stability, language features, and the standard library.
+            Bugs and breaking changes are still possible.
           </p>
+          <p>The Jik compiler is written in Jik and can compile itself.</p>
           <p>
-            Jik is now self-hosted: its compiler is written in Jik and can build itself.
             <a href="news/beta-0.html">Read about the first beta and self-hosting milestone</a>.
           </p>
         </div>

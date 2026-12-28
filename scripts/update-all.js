@@ -32,7 +32,11 @@ const examplesSource = argValue("--examples-source");
 
 run("documentation", "update-docs.js", docsSource ? ["--source", docsSource] : []);
 run("releases", "update-releases.js", releasesSource ? ["--source", releasesSource] : []);
+// Fixture runs use fake release URLs and do not require a native toolchain.
+if (!releasesSource) {
+  run("Playground compiler", "update-playground.cjs");
+}
 run("packages", "update-packages.js", packagesSource ? ["--source", packagesSource] : []);
 run("examples", "update-examples.js", examplesSource ? ["--source", examplesSource] : []);
 
-console.log("\nUpdated documentation, releases, packages, and examples");
+console.log("\nUpdated website content" + (releasesSource ? " (fixtures)" : " and Playground compiler"));

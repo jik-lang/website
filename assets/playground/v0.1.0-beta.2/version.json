@@ -1,0 +1,7 @@
+{
+  "release": "v0.1.0-beta.2",
+  "compilerCommit": "260f504a319502fdbdcae4642c1777cb5edf997a",
+  "buildId": "9239c6c67056db485140",
+  "bootstrap": "jik version: 0.1.0-beta.2",
+  "emscripten": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.3 (283e2d130132859fde6a4e4c87fd254b38127651)"
+}

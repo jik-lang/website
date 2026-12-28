@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Hello",
+    "source": "func main():\n    println(\"Hello, world!\")\nend\n",
+    "ok": true,
+    "output": "Hello, world!"
+  },
+  {
+    "name": "Standard library",
+    "source": "use \"jik/string\"\n\nfunc main():\n    println(string::trim(\"  Hello from the library!  \"))\nend\n",
+    "ok": true,
+    "output": "Hello from the library!"
+  },
+  {
+    "name": "Type error",
+    "source": "func main():\n    value: int = \"wrong type\"\n    println(value)\nend\n",
+    "ok": false
+  },
+  {
+    "name": "Syntax error",
+    "source": "func main():\n    println(\nend\n",
+    "ok": false
+  },
+  {
+    "name": "Missing import",
+    "source": "use \"missing\"\nfunc main():\nend\n",
+    "ok": false
+  }
+]
