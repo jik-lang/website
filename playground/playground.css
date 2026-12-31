@@ -33,8 +33,10 @@
 .playground-embed input { width: 1rem; height: 1rem; accent-color: var(--link); }
 #playground-status { color: var(--muted); font-size: .95rem; }
 #playground-status[data-state="error"] { color: #a72d2d; }
-.playground-messages h2 { font-size: 1.1rem; margin-bottom: .5rem; }
-#playground-diagnostics { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
+.diagnostic-error { color: #ff9090; }
+.diagnostic-warning, #playground-outdated { color: #ffda91; }
+.diagnostic-location { color: #8cb8ff; }
+.diagnostic-gutter { color: var(--muted); }
 .playground-page button:disabled { opacity: .45; cursor: default; }
 .playground-page :focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 @media (max-width: 800px) { .playground-editors { grid-template-columns: 1fr; } .playground-source-editor, .playground-output-editor, #playground-result { height: 21rem; } .playground-source-editor textarea { height: 100%; } }
@@ -44,7 +46,7 @@
 #playground-result:not([hidden]) ~ .playground-placeholder { left: 1rem; }
 .playground-source-actions, #playground-c-actions { display: flex; gap: .5rem; }
 #playground-link { width: 100%; padding: .5rem; font: inherit; }
-.playground-editors + .playground-messages + p { margin-top: 1rem; color: var(--muted); font-size: .95rem; }
+.playground-editors + p { margin-top: 1rem; color: var(--muted); font-size: .95rem; }
 #playground-hints {
   position: absolute;
   z-index: 3;

@@ -46,7 +46,7 @@ async function build(c, core, log) {
 }
 
 self.onmessage = async ({ data }) => {
-  let diagnostics = '', stdout = '', remaining = 65536;
+  let diagnostics = '', stdout = '', stderr = '', remaining = 65536;
   function bounded(text) {
     remaining -= text.length;
     if (remaining < 0) throw new Error('Output limit exceeded (65,536 characters).');
@@ -57,7 +57,7 @@ self.onmessage = async ({ data }) => {
     const bytes = await build(data.c, data.core, log);
     // Give the program its own empty virtual filesystem and no browser APIs.
     const wasi = new WASI({ args: ['main'], fs: Object.create(null),
-      stdout: text => { stdout += bounded(text); }, stderr: log });
+      stdout: text => { stdout += bounded(text); }, stderr: text => { stderr += bounded(text); } });
     const program = await WebAssembly.instantiate(bytes, wasi.getImportObject());
     postMessage({ phase: 'Running program…', executing: true });
     const started = performance.now();
@@ -65,8 +65,8 @@ self.onmessage = async ({ data }) => {
     const runMs = performance.now() - started;
     if (exitCode) throw new Error('Program exited with code ' + exitCode + '.');
     // The page and the worker have different performance.now() origins.
-    postMessage({ ok: true, stdout, diagnostics, runMs, runStartedAt: performance.timeOrigin + started });
+    postMessage({ ok: true, stdout, stderr, diagnostics, runMs, runStartedAt: performance.timeOrigin + started });
   } catch (error) {
-    postMessage({ ok: false, stdout, diagnostics: [diagnostics, error.message || String(error)].filter(Boolean).join('\n') });
+    postMessage({ ok: false, stdout, stderr, diagnostics, failure: error.message || String(error) });
   }
 };

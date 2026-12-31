@@ -81,27 +81,40 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
           pass: /^Compiled in [0-9]+ ms[.] Ran in (<1|[1-9][0-9]*) ms[.]$/.test(timing) });
         get('output-label').click();
         results.push({ name: 'Run ' + name, pass: ran && !get('c-panel').hidden && !!get('output').textContent && !get('copy').disabled,
-          diagnostics: get('diagnostics').textContent, output: get('result').textContent });
+          output: get('result').textContent });
       }
       for (const item of cases) {
         get('source').value = item.source;
         get('source').dispatchEvent(new Event('input'));
         get('generate').click();
         while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
-        results.push({ name: item.name, pass: get('status').dataset.state === (item.ok ? 'success' : 'error') && (item.ok ? get('output').textContent.includes(item.output) && !get('copy').disabled : !get('output').textContent && Boolean(get('diagnostics').textContent)) });
+        const panel = get('result');
+        results.push({ name: item.name, pass: get('outdated').hidden &&
+          get('status').dataset.state === (item.ok ? 'success' : 'error') &&
+          (item.ok ? panel.hidden && get('output').textContent.includes(item.output) && !get('copy').disabled
+            : !panel.hidden && !get('output').textContent && !!panel.querySelector('.diagnostic-error') &&
+              !!panel.querySelector('.diagnostic-location')) });
+        if (!item.ok) {
+          const previous = panel.textContent;
+          get('source').value += ' ';
+          get('source').dispatchEvent(new Event('input'));
+          results.push({ name: item.name + ' remains visible while editing',
+            pass: !get('outdated').hidden && panel.textContent === previous && !panel.hidden });
+        }
       }
       get('source').value = 'func main():\\n    while true:\\n        println("output")\\n    end\\nend';
       get('source').dispatchEvent(new Event('input'));
       get('run').click();
       while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
-      results.push({ name: 'Run output limit', pass: get('diagnostics').textContent.includes('Output limit') &&
-        get('status').dataset.state === 'error' && !get('copy').disabled, diagnostics: get('diagnostics').textContent });
+      results.push({ name: 'Run output limit', pass: get('result').textContent.startsWith('output') &&
+        get('result').textContent.includes('Output limit') && !get('result').hidden &&
+        get('status').dataset.state === 'error' && !get('copy').disabled });
       get('source').value = 'func main():\\n    while true:\\n        x := 1\\n    end\\nend';
       get('source').dispatchEvent(new Event('input'));
       get('run').click();
       while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
-      results.push({ name: 'Run timeout', pass: get('diagnostics').textContent.includes('Timed out after 5 seconds') &&
-        !get('run').disabled, diagnostics: get('diagnostics').textContent });
+      results.push({ name: 'Run timeout', pass: get('result').textContent.includes('Timed out after 5 seconds') &&
+        !get('run').disabled, diagnostics: get('result').textContent });
       get('generate').click(); get('cancel').click();
       while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
       results.push({ name: 'Cancel', pass: get('status').dataset.state === 'cancelled' && !get('generate').disabled });
@@ -191,7 +204,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       source.dispatchEvent(new Event('input'));
       source.scrollTop = 240;
       source.dispatchEvent(new Event('scroll'));
-      return outputCount && sourceLines.textContent.split('\\n').length === 120 && sourceLines.scrollTop === source.scrollTop && source.scrollTop > 0 && !output.textContent;
+      return outputCount && sourceLines.textContent.split('\\n').length === 120 && sourceLines.scrollTop === source.scrollTop && source.scrollTop > 0 && !!output.textContent && !document.querySelector('#playground-outdated').hidden;
     })()`);
     assert.equal(lines.result.result.value, true, 'Line numbers must count lines, follow scrolling, and stay separate from code');
     console.log('BROWSER PASS: line numbers and scroll synchronization');
@@ -285,7 +298,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
           get(action).click();
           while (get('status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
           if (get('status').dataset.state !== 'success' || !get('output').textContent)
-            throw new Error(action + ': ' + get('diagnostics').textContent);
+            throw new Error(action + ': ' + get('result').textContent);
         }
         return { ...initial, output: get('result').textContent };
       })()`);
@@ -337,7 +350,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
         source.value = link.source; source.dispatchEvent(new Event('input'));
         document.querySelector('#playground-generate').click();
         while (document.querySelector('#playground-status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
-        if (document.querySelector('#playground-status').dataset.state !== 'success') failures.push(document.querySelector('#playground-diagnostics').textContent);
+        if (document.querySelector('#playground-status').dataset.state !== 'success') failures.push(document.querySelector('#playground-result').textContent);
       }
       return failures;
     })()`);

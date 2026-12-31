@@ -34,6 +34,48 @@ source.addEventListener('keydown', event => {
 });
 source.addEventListener('blur', () => { leaveEditor = false; });
 const output = get('output').querySelector('code');
+const resultPanel = get('result');
+let compiledSource;
+
+function appendDiagnostics(text) {
+  // Keep the compiler's spacing and treat source excerpts as plain text.
+  const tokens = /^(?:jik )?(?:error|warning):|^ *--> .+|^ *(?:\d+ *)?\||\^+|: (?:fatal error|error|warning):/gmi;
+  let start = 0;
+  for (const match of text.matchAll(tokens)) {
+    const token = match[0];
+    const span = document.createElement('span');
+    span.className = token.includes('-->') ? 'diagnostic-location'
+      : token.endsWith('|') ? 'diagnostic-gutter'
+      : /warning/i.test(token) ? 'diagnostic-warning' : 'diagnostic-error';
+    span.textContent = token;
+    resultPanel.append(text.slice(start, match.index), span);
+    start = match.index + token.length;
+  }
+  resultPanel.append(text.slice(start));
+}
+
+function displayResult(translation, result, run) {
+  const diagnostics = [translation.diagnostics, run && translation.ok && result.diagnostics].filter(Boolean).join('\n');
+  if (diagnostics) appendDiagnostics(diagnostics);
+  if (run && translation.ok) {
+    if (diagnostics && (result.stdout || result.ok)) resultPanel.append('\n\n');
+    resultPanel.append(result.stdout || (result.ok ? 'Program finished without output.' : ''));
+  }
+  if (result.stderr) {
+    if (resultPanel.textContent) resultPanel.append('\n');
+    resultPanel.append(result.stderr);
+  }
+  if (result.failure || (!result.ok && !result.cancelled && !diagnostics)) {
+    const failure = document.createElement('span');
+    failure.className = 'diagnostic-error';
+    failure.textContent = result.failure || 'Compilation failed.';
+    if (resultPanel.textContent) resultPanel.append('\n');
+    resultPanel.append(failure);
+  }
+  if (result.cancelled) resultPanel.append('Cancelled.');
+  showPanel(!run && result.ok);
+  resultPanel.scrollTop = result.ok ? 0 : result.stdout ? resultPanel.scrollHeight : 0;
+}
 get('output').addEventListener('scroll', () => { get('output-lines').scrollTop = get('output').scrollTop; });
 const status = get('status');
 let version;
@@ -49,18 +91,20 @@ const setStatus = (text, state) => { status.textContent = text; status.dataset.s
 let showingC = false;
 function showPanel(c) {
   showingC = c;
-  get('result').hidden = c;
+  resultPanel.hidden = c;
   get('c-panel').hidden = get('c-actions').hidden = !c;
   get('show-result').setAttribute('aria-pressed', String(!c));
   get('output-label').setAttribute('aria-pressed', String(c));
-  get('placeholder').hidden = Boolean(c ? output.textContent : get('result').textContent);
+  get('placeholder').hidden = Boolean(c ? output.textContent : resultPanel.textContent);
   get('placeholder').textContent = c ? 'Select Generate C to see the translation.' : 'Select Run to see program output.';
 }
 get('show-result').onclick = () => showPanel(false);
 get('output-label').onclick = () => showPanel(true);
 
 function clearOutput() {
-  get('result').textContent = '';
+  resultPanel.textContent = '';
+  compiledSource = undefined;
+  get('outdated').hidden = true;
   output.textContent = '';
   get('output-lines').textContent = '';
   get('output').scrollTop = get('output').scrollLeft = 0;
@@ -71,10 +115,13 @@ function clearOutput() {
 function reset() {
   get('link').hidden = true;
   clearOutput();
-  get('diagnostics').textContent = '';
-  get('messages').hidden = true;
 }
-source.addEventListener('input', () => { edited = true; if (!active) { reset(); setStatus('Ready.', 'ready'); } });
+source.addEventListener('input', () => {
+  edited = true;
+  get('link').hidden = true;
+  get('outdated').hidden = compiledSource === undefined || source.value === compiledSource;
+  if (!active) setStatus('Ready.', 'ready');
+});
 // Fragments stay in the browser; loading an example does not translate it.
 const incoming = new URLSearchParams(location.hash.slice(1));
 const shared = incoming.has('code');
@@ -203,6 +250,7 @@ async function compile(run) {
   if (active || !version) return;
   if (new TextEncoder().encode(source.value).length > sourceLimit) { setStatus('Please keep the source within 64 KiB.', 'error'); return; }
   reset();
+  compiledSource = source.value;
   showPanel(!run);
   busy(true);
   setStatus('Generating C...', 'running');
@@ -218,21 +266,20 @@ async function compile(run) {
       if (run) {
         setStatus('Loading browser compiler tools...', 'running');
         result = await work('./runner.js', { c: translation.c, core: translation.core }, 90, { type: 'module' });
-        get('result').textContent = result.stdout || (result.ok ? 'Program finished without output.' : '');
-        result.diagnostics = [translation.diagnostics, result.diagnostics].filter(Boolean).join('\n');
       }
       get('copy').disabled = get('download').disabled = false;
     }
-    showPanel(showingC);
-    get('diagnostics').textContent = result.diagnostics || '';
-    get('messages').hidden = !result.diagnostics;
+    displayResult(translation, result, run);
     if (result.cancelled) setStatus('Cancelled.', 'cancelled');
-    else if (!result.ok) setStatus('Failed. See messages below.', 'error');
+    else if (!result.ok) setStatus(translation.ok ? 'Run failed.' : 'Compilation failed.', 'error');
     else if (run) {
       const compileMs = Math.round(result.runStartedAt - (performance.timeOrigin + started));
       const duration = result.runMs < 1 ? '<1' : Math.round(result.runMs);
       setStatus(`Compiled in ${compileMs} ms. Ran in ${duration} ms.`, 'success');
-    } else setStatus(`C generated in ${Math.round(performance.now() - started)} ms.`, 'success');
+    } else {
+      const notice = translation.diagnostics ? ' See Output for compiler messages.' : '';
+      setStatus(`C generated in ${Math.round(performance.now() - started)} ms.` + notice, 'success');
+    }
   } finally { busy(false); }
 }
 get('generate').onclick = () => compile(false);

@@ -92,6 +92,7 @@
             <div class="playground-panel-heading"><div>
               <button id="playground-show-result" class="playground-text-button" type="button" aria-pressed="true">Output</button>
               <button id="playground-output-label" class="playground-text-button" type="button" aria-pressed="false">Generated C</button>
+              <small id="playground-outdated" hidden>Outdated</small>
             </div><div id="playground-c-actions" hidden><button id="playground-copy" class="playground-text-button" type="button" disabled>Copy C</button><button id="playground-download" class="playground-text-button" type="button" disabled>Save .c</button></div></div>
             <pre id="playground-result" aria-labelledby="playground-show-result" tabindex="0"></pre>
             <div class="playground-output-editor" id="playground-c-panel" hidden>
@@ -101,8 +102,6 @@
             <p id="playground-placeholder" class="playground-placeholder">Select Run to see program output.</p>
           </div>
         </div>
-        <div id="playground-messages" class="playground-messages" hidden><h2>Messages</h2><pre id="playground-diagnostics" tabindex="0"></pre></div>
-        <p>Type <code>string::</code> to browse functions. Use ↑ and ↓ to choose, Tab or Enter to insert, and Esc to dismiss. Hover over a function to see its signature.</p>
         <p>Run downloads about 18 MB of extra tools on first use. For interactive input or native libraries, <a href="https://codespaces.new/jik-lang/try-jik?quickstart=1">open Jik in GitHub Codespaces</a> or <a href="install.html">install Jik</a>.</p>
       </section>
     </main>
