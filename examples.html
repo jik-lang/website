@@ -4,6 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Examples - Jik</title>
+    <meta property="og:site_name" content="Jik">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://jik-lang.org/examples.html">
+    <meta property="og:title" content="Jik Code Examples">
+    <meta property="og:description" content="Learn Jik through complete examples arranged from language basics to standard-library tasks and larger programs.">
+    <meta property="og:image" content="https://jik-lang.org/assets/jik-social.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Jik Programming Language and the Jik logo">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="description" content="Learn Jik through complete examples arranged from language basics to standard-library tasks and larger programs.">
     <link rel="stylesheet" href="styles.css">
   </head>
@@ -66,6 +76,8 @@
               <a href="#filesystem">Filesystem</a>
               <a href="#binary_data">Binary data</a>
               <a href="#strbuf_demo">String buffers</a>
+              <a href="#utf8">UTF-8 indexing and slicing</a>
+              <a href="#textbuf">Building UTF-8 text</a>
               <a href="#text_processing">Text processing</a>
               <a href="#argparse_demo">Argument parsing</a>
               <a href="#process_capture">Child processes</a>
@@ -80,18 +92,12 @@
               <a href="#game_of_life">Game of Life</a>
               <a href="#forth">Forth interpreter</a>
             </div>
-            <div class="examples-group">
-              <h2>More examples</h2>
-              <a href="#textbuf">textbuf.jik</a>
-              <a href="#utf8">utf8.jik</a>
-            </div>
         </nav>
         <div class="examples-mobile" hidden>
           <label class="screen-reader-text" for="source-select">Choose an example</label>
           <select id="source-select"><optgroup label="Language examples"><option value="hello">Hello, world</option><option value="values">Values</option><option value="functions">Functions</option><option value="control_flow">Control flow</option><option value="cl_args">Command-line arguments</option><option value="strings">Strings</option><option value="vectors">Vectors</option><option value="structs">Structs</option><option value="options">Options</option><option value="dictionaries">Dictionaries</option><option value="enum_match">Enums</option><option value="variants">Variants</option><option value="tables">Tables</option><option value="regions_basic">Regions: basics</option><option value="region_ergonomics">Regions: automatic allocation</option><option value="regions_copy">Regions: copying between regions</option><option value="error_handling">Error handling</option><option value="modules/main">Modules</option><option value="testing_demo">Testing</option><option value="ffi_demo">Calling C</option></optgroup>
-<optgroup label="Standard-library examples"><option value="filesystem">Filesystem</option><option value="binary_data">Binary data</option><option value="strbuf_demo">String buffers</option><option value="text_processing">Text processing</option><option value="argparse_demo">Argument parsing</option><option value="process_capture">Child processes</option></optgroup>
-<optgroup label="Algorithms and larger programs"><option value="fib">Fibonacci</option><option value="primes">Prime numbers</option><option value="word_count">Word count</option><option value="newton">Newton's method</option><option value="dijkstra">Shortest paths</option><option value="game_of_life">Game of Life</option><option value="forth">Forth interpreter</option></optgroup>
-<optgroup label="More examples"><option value="textbuf">textbuf.jik</option><option value="utf8">utf8.jik</option></optgroup></select>
+<optgroup label="Standard-library examples"><option value="filesystem">Filesystem</option><option value="binary_data">Binary data</option><option value="strbuf_demo">String buffers</option><option value="utf8">UTF-8 indexing and slicing</option><option value="textbuf">Building UTF-8 text</option><option value="text_processing">Text processing</option><option value="argparse_demo">Argument parsing</option><option value="process_capture">Child processes</option></optgroup>
+<optgroup label="Algorithms and larger programs"><option value="fib">Fibonacci</option><option value="primes">Prime numbers</option><option value="word_count">Word count</option><option value="newton">Newton's method</option><option value="dijkstra">Shortest paths</option><option value="game_of_life">Game of Life</option><option value="forth">Forth interpreter</option></optgroup></select>
         </div>
         <div class="examples-content">
           <article id="hello" class="source-example" aria-label="hello.jik">
@@ -1108,6 +1114,74 @@ end
             <p class="source-run"><code>jik run examples/strbuf_demo.jik</code></p>
           </article>
 
+          <article id="utf8" class="source-example" aria-label="utf8.jik">
+            <div class="example-panel">
+              <div class="source-toolbar">
+                <h2>utf8.jik</h2>
+                <div class="source-actions">
+                  <button type="button" class="source-copy" hidden>Copy</button>
+                  <a class="source-playground" href="playground.html" hidden></a>
+                </div>
+              </div>
+              <pre class="code-block source-file" data-source-file="utf8.jik" tabindex="0" aria-label="utf8.jik source"><code class="language-jik">// Extract text by code point index, then walk it by byte offset.
+
+use &quot;jik/utf8&quot;
+
+
+func main():
+    text := must utf8::from_string(&quot;A😀B&quot;)
+    println(utf8::len(text), &quot; code points in &quot;, utf8::size(text), &quot; bytes&quot;)
+    middle := must text.at(1)
+    println(&quot;middle = &quot;, must middle.to_string())
+    prefix := must text.slice(0, 2)
+    greeting := must utf8::concat(prefix, must utf8::from_string(&quot;!&quot;))
+    println(must greeting.to_string())
+
+    offset := 0
+    while offset &lt; utf8::size(text):
+        point := must utf8::codepoint(text, offset)
+        width := must utf8::width(text, offset)
+        println(&quot;byte &quot;, offset, &quot; = &quot;, point, &quot; (width &quot;, width, &quot;)&quot;)
+        offset += width
+    end
+end
+</code></pre>
+            </div>
+            <p class="source-run"><code>jik run examples/utf8.jik</code></p>
+          </article>
+
+          <article id="textbuf" class="source-example" aria-label="textbuf.jik">
+            <div class="example-panel">
+              <div class="source-toolbar">
+                <h2>textbuf.jik</h2>
+                <div class="source-actions">
+                  <button type="button" class="source-copy" hidden>Copy</button>
+                  <a class="source-playground" href="playground.html" hidden></a>
+                </div>
+              </div>
+              <pre class="code-block source-file" data-source-file="textbuf.jik" tabindex="0" aria-label="textbuf.jik source"><code class="language-jik">// Build UTF-8 text and reuse the buffer for another message.
+
+use &quot;jik/textbuf&quot;
+
+
+func main():
+    buf := textbuf::new()
+    must buf.append_string(&quot;beach &quot;)
+    must buf.push(127796)    // 🌴
+    println(buf.len(), &quot; code points in &quot;, buf.size(), &quot; bytes&quot;)
+
+    destination := buf.to_text()
+    buf.clear()
+    must buf.append_string(&quot;Off to the &quot;)
+    must buf.append(destination)
+    message := buf.to_text()
+    println(must message.to_string())
+end
+</code></pre>
+            </div>
+            <p class="source-run"><code>jik run examples/textbuf.jik</code></p>
+          </article>
+
           <article id="text_processing" class="source-example" aria-label="text_processing.jik">
             <div class="example-panel">
               <div class="source-toolbar">
@@ -1837,74 +1911,6 @@ end
             </div>
             <p class="source-run"><code>jik run examples/forth.jik</code></p>
             <p class="source-note">Starts an interactive Forth interpreter in your terminal.</p>
-          </article>
-
-          <article id="textbuf" class="source-example" aria-label="textbuf.jik">
-            <div class="example-panel">
-              <div class="source-toolbar">
-                <h2>textbuf.jik</h2>
-                <div class="source-actions">
-                  <button type="button" class="source-copy" hidden>Copy</button>
-                  <a class="source-playground" href="playground.html" hidden></a>
-                </div>
-              </div>
-              <pre class="code-block source-file" data-source-file="textbuf.jik" tabindex="0" aria-label="textbuf.jik source"><code class="language-jik">// Build UTF-8 text and reuse the buffer for another message.
-
-use &quot;jik/textbuf&quot;
-
-
-func main():
-    buf := textbuf::new()
-    must buf.append_string(&quot;beach &quot;)
-    must buf.push(127796)    // 🌴
-    println(buf.len(), &quot; code points in &quot;, buf.size(), &quot; bytes&quot;)
-
-    destination := buf.to_text()
-    buf.clear()
-    must buf.append_string(&quot;Off to the &quot;)
-    must buf.append(destination)
-    message := buf.to_text()
-    println(must message.to_string())
-end
-</code></pre>
-            </div>
-            <p class="source-run"><code>jik run examples/textbuf.jik</code></p>
-          </article>
-
-          <article id="utf8" class="source-example" aria-label="utf8.jik">
-            <div class="example-panel">
-              <div class="source-toolbar">
-                <h2>utf8.jik</h2>
-                <div class="source-actions">
-                  <button type="button" class="source-copy" hidden>Copy</button>
-                  <a class="source-playground" href="playground.html" hidden></a>
-                </div>
-              </div>
-              <pre class="code-block source-file" data-source-file="utf8.jik" tabindex="0" aria-label="utf8.jik source"><code class="language-jik">// Extract text by code point index, then walk it by byte offset.
-
-use &quot;jik/utf8&quot;
-
-
-func main():
-    text := must utf8::from_string(&quot;A😀B&quot;)
-    println(utf8::len(text), &quot; code points in &quot;, utf8::size(text), &quot; bytes&quot;)
-    middle := must text.at(1)
-    println(&quot;middle = &quot;, must middle.to_string())
-    prefix := must text.slice(0, 2)
-    greeting := must utf8::concat(prefix, must utf8::from_string(&quot;!&quot;))
-    println(must greeting.to_string())
-
-    offset := 0
-    while offset &lt; utf8::size(text):
-        point := must utf8::codepoint(text, offset)
-        width := must utf8::width(text, offset)
-        println(&quot;byte &quot;, offset, &quot; = &quot;, point, &quot; (width &quot;, width, &quot;)&quot;)
-        offset += width
-    end
-end
-</code></pre>
-            </div>
-            <p class="source-run"><code>jik run examples/utf8.jik</code></p>
           </article>
           <span class="screen-reader-text" id="source-feedback" role="status"></span>
         </div>
