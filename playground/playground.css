@@ -8,7 +8,7 @@
 #playground-loaded { font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
 .playground-toolbar select { max-width: 100%; font: inherit; color: var(--text); border: 1px solid var(--line); background: var(--panel); padding: .5rem .75rem; border-radius: 4px; }
 #playground-release { font-size: .9rem; }
-.playground-editors { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 1rem; }
+.playground-editors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .playground-panel { --code-bg: #20242c; --text: #f2f4f8; --line: #303745; --muted: #9aa4b2; --link: #8cb8ff; display: block; min-width: 0; position: relative; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--code-bg); color: var(--text); color-scheme: dark; }
 .playground-panel-heading { min-height: 3.25rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); background: #1b2b43; color: #dce7f5; font: .95rem ui-monospace, SFMono-Regular, Consolas, monospace; }
 .playground-text-button { font: inherit; font-size: .85rem; background: transparent; border: 1px solid #49617f; border-radius: 4px; padding: .2rem .5rem; color: #c8d7e9; cursor: pointer; }

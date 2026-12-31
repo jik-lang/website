@@ -1,4 +1,5 @@
 import { sourceLimit } from './share.js';
+import { codeOnly } from './editor.js';
 
 function moduleAt(text, alias, index) {
   const match = [...text.matchAll(/^[ \t]*use[ \t]+"jik\/(\w+)"(?:[ \t]+as[ \t]+(\w+))?/gm)]
@@ -6,12 +7,6 @@ function moduleAt(text, alias, index) {
   const name = match?.[1] || alias;
   if (!Object.hasOwn(index, name)) return;
   return { alias, symbols: index[name].symbols, imported: Boolean(match) };
-}
-
-// Preserve offsets and delimiters outside literals. Commas in strings, vectors
-// and nested calls must not advance the enclosing function's argument number.
-function codeOnly(text) {
-  return text.replace(/\/\/[^\n]*|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/g, token => ' '.repeat(token.length));
 }
 
 function activeCall(code) {

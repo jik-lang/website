@@ -6,6 +6,12 @@ compiler and let visitors inspect and download the generated C.
 
 ## Editor suggestions
 
+Enter keeps the current indentation and adds four spaces after a block
+header or opening bracket. In leading whitespace, Backspace moves to the
+previous four-column stop. Press Enter after `end` or a branch such as
+`else:` to align it with its block. Ctrl+/ (Command+/ on Mac) toggles
+`//` comments on the current line or selected lines.
+
 Type `string::` to browse the module's functions, types and constants. Keep
 typing to filter the list. Use the arrow keys to select a suggestion and
 Tab or Enter to insert its name. Escape closes the list and Ctrl+Space

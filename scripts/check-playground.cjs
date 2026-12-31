@@ -172,6 +172,31 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', modifiers: 8, windowsVirtualKeyCode: 9 });
     const outdent = await evaluate('document.querySelector("#playground-source").value.startsWith("func")');
     assert.equal(outdent.result.result.value, true, 'Shift+Tab must outdent');
+    await evaluate('document.querySelector("#playground-source").setSelectionRange(12, 12)');
+    const press = async key => {
+      await send('Input.dispatchKeyEvent', { type: 'keyDown', ...key });
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', key: key.key, code: key.code });
+    };
+    await press({ key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+    const readSource = async () => (await evaluate('document.querySelector("#playground-source").value')).result.result.value;
+    const indented = cases[0].source.replace('\n', '\n    \n');
+    assert.equal(await readSource(), indented);
+    await evaluate('document.querySelector("#playground-source").select()');
+    const slash = { key: '/', code: 'Slash', modifiers: 2, windowsVirtualKeyCode: 191 };
+    await press(slash);
+    assert.ok((await readSource()).startsWith('// func main():\n    \n    // println'));
+    await press(slash);
+    assert.equal(await readSource(), indented);
+    console.log('BROWSER PASS: Enter indentation and Ctrl+/ comment toggle');
+    const backspace = { key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 };
+    const lineStart = indented.indexOf('\n') + 1;
+    const caret = lineStart + 4;
+    await evaluate(`document.querySelector("#playground-source").setSelectionRange(${caret}, ${caret})`);
+    await press(backspace);
+    assert.equal(await readSource(), indented.slice(0, lineStart) + indented.slice(caret));
+    await press(backspace);
+    assert.equal(await readSource(), cases[0].source);
+    console.log('BROWSER PASS: Backspace removes auto-indent then the newline');
     const cHighlight = await evaluate(`(async () => {
       document.querySelector('#playground-generate').click();
       while (document.querySelector('#playground-status').dataset.state === 'running') await new Promise(r => setTimeout(r, 10));
@@ -208,7 +233,14 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     })()`);
     assert.equal(lines.result.result.value, true, 'Line numbers must count lines, follow scrolling, and stay separate from code');
     console.log('BROWSER PASS: line numbers and scroll synchronization');
-    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    for (const width of [1440, 390]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width === 390 });
+      const layout = await evaluate(`Array.from(document.querySelectorAll('.playground-editors > .playground-panel'),
+        panel => ({ width: panel.offsetWidth, top: panel.offsetTop }))`);
+      const [source, output] = layout.result.result.value;
+      assert.equal(source.width, output.width, 'Playground panels must have equal widths');
+      assert.equal(source.top === output.top, width === 1440, 'Panels should stack only on narrow screens');
+    }
     const mobile = await evaluate('document.documentElement.scrollWidth <= window.innerWidth');
     assert.equal(mobile.result.result.value, true, 'Playground must not overflow on a narrow screen');
     console.log('BROWSER PASS: narrow layout');
@@ -219,6 +251,8 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       source.value = 'use "jik/string"\\nstring::slice("abc", 0, 1)';
       source.scrollTop = 0;
       source.dispatchEvent(new Event('input'));
+      // Let the viewport resize finish before starting the hover delay.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const box = source.getBoundingClientRect();
       const style = getComputedStyle(source);
       const ctx = document.createElement('canvas').getContext('2d');

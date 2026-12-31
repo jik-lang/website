@@ -1,6 +1,6 @@
 import { examples } from './examples.js';
 import { readSharedSource, shareUrl, sourceLimit } from './share.js';
-import { indentSelection, highlightC } from './editor.js';
+import { backspaceSpaces, indentSelection, highlightC, newlineEdit, toggleComments } from './editor.js';
 import { attachHints } from './hints.js';
 
 const get = name => document.querySelector(`#playground-${name}`);
@@ -18,19 +18,48 @@ function paintSource() {
 }
 source.addEventListener('scroll', () => { highlight.scrollTop = source.scrollTop; highlight.scrollLeft = source.scrollLeft; get('source-lines').scrollTop = source.scrollTop; });
 source.addEventListener('input', paintSource);
+function replaceSource(from, to, replacement) {
+  source.setSelectionRange(from, to);
+  // Native insertion keeps the edit in the textarea's undo history.
+  if (!document.execCommand?.('insertText', false, replacement)) {
+    source.setRangeText(replacement, from, to, 'end');
+    source.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}
+source.addEventListener('beforeinput', event => {
+  if (!event.cancelable || event.isComposing || source.readOnly) return;
+  if (event.inputType === 'deleteContentBackward') {
+    const count = backspaceSpaces(source.value, source.selectionStart, source.selectionEnd);
+    if (count > 1) {
+      event.preventDefault();
+      replaceSource(source.selectionStart - count, source.selectionStart, '');
+    }
+    return;
+  }
+  if (event.inputType !== 'insertLineBreak') return;
+  const { from, replacement } = newlineEdit(source.value, source.selectionStart);
+  if (replacement === '\n') return;
+  event.preventDefault();
+  replaceSource(from, source.selectionEnd, replacement);
+});
 let leaveEditor = false;
 source.addEventListener('keydown', event => {
-  if (event.defaultPrevented) { leaveEditor = false; return; }
+  if (event.defaultPrevented || event.isComposing || source.readOnly) { leaveEditor = false; return; }
   if (event.key === 'Escape') { leaveEditor = true; return; }
-  if (event.key !== 'Tab') { leaveEditor = false; return; }
-  if (leaveEditor || source.readOnly) { leaveEditor = false; return; }
+  const comment = (event.ctrlKey || event.metaKey) && !event.altKey && event.key === '/';
+  const tab = event.key === 'Tab' && !leaveEditor;
+  leaveEditor = false;
+  if (!comment && !tab) return;
   event.preventDefault();
-  const change = indentSelection(source.value, source.selectionStart, source.selectionEnd, event.shiftKey);
+  const change = comment ? toggleComments(source.value, source.selectionStart, source.selectionEnd)
+    : indentSelection(source.value, source.selectionStart, source.selectionEnd, event.shiftKey);
+  if (change.text === source.value) return;
   const top = source.scrollTop, left = source.scrollLeft;
-  source.setRangeText(change.text, 0, source.value.length, 'preserve');
-  source.setSelectionRange(change.start, change.end);
+  const direction = source.selectionDirection;
+  replaceSource(0, source.value.length, change.text);
+  source.setSelectionRange(change.start, change.end, direction);
   source.scrollTop = top; source.scrollLeft = left;
-  source.dispatchEvent(new Event('input', { bubbles: true }));
+  paintSource();
 });
 source.addEventListener('blur', () => { leaveEditor = false; });
 const output = get('output').querySelector('code');
