@@ -1,0 +1,1154 @@
+{
+  "argparse": {
+    "module": "argparse",
+    "doc": "Command-line argument parser.",
+    "symbols": [
+      {
+        "name": "_ArgSpec",
+        "kind": "struct",
+        "signature": "_ArgSpec",
+        "doc": "A positional value accepted by the parser or an option."
+      },
+      {
+        "name": "ArgumentOption",
+        "kind": "struct",
+        "signature": "ArgumentOption",
+        "doc": "Configured option handle."
+      },
+      {
+        "name": "Parser",
+        "kind": "struct",
+        "signature": "Parser",
+        "doc": "Configured parser."
+      },
+      {
+        "name": "ParseResult",
+        "kind": "struct",
+        "signature": "ParseResult",
+        "doc": "Values returned by `parse`."
+      },
+      {
+        "name": "new",
+        "kind": "function",
+        "signature": "new(name: String, r: Region) -> Parser",
+        "doc": "Create an empty argument parser with a program name for generated help.",
+        "throws": false
+      },
+      {
+        "name": "set_description",
+        "kind": "function",
+        "signature": "set_description(parser: Parser, description: String)",
+        "doc": "Set the prose description shown before generated help usage.",
+        "throws": false
+      },
+      {
+        "name": "add_positional",
+        "kind": "function",
+        "signature": "add_positional(parser: Parser, name: String, help: String)",
+        "doc": "Add a required positional argument.",
+        "throws": false
+      },
+      {
+        "name": "add_option",
+        "kind": "function",
+        "signature": "add_option(parser: Parser, name: String, short_name: String, help: String) -> ArgumentOption",
+        "doc": "Add an option and return it.\n\nAn option with no declared values acts as a flag.\nLong names must begin with `--`. Short names are optional; when provided,\nthey must be `-` followed by one character. Duplicate option names\nterminate through `std::panic`.",
+        "throws": false
+      },
+      {
+        "name": "add_option_positional",
+        "kind": "function",
+        "signature": "add_option_positional(option: ArgumentOption, name: String, help: String)",
+        "doc": "Add a positional value consumed by an option.\n\nValue names must be unique within an option because they become keys in the parse result.",
+        "throws": false
+      },
+      {
+        "name": "parse",
+        "kind": "function",
+        "signature": "parse(parser: Parser, args: Vec[String], r: Region) -> ParseResult",
+        "doc": "Parse command-line arguments into a result.\n\n`args` must not include the executable name. The parsed dictionaries are allocated in `r`. Options may be written with their long or short names.\n`--` ends option parsing. Repeating an option is a parse error.\nSupported forms are `--long` and `-s`; grouped short options and inline values such as `--output=file` are not supported.\nOption values are retrieved by name, such as `result.options[\"--output\"]?[\"file\"]?`.\nUnknown or repeated options, missing option values, and missing or extra positional arguments return an `argparse:` error.",
+        "throws": true
+      },
+      {
+        "name": "format_help",
+        "kind": "function",
+        "signature": "format_help(parser: Parser, r: Region) -> String",
+        "doc": "Format generated parser help text.",
+        "throws": false
+      }
+    ]
+  },
+  "bytes": {
+    "module": "bytes",
+    "doc": "Binary-safe byte sequences and growable byte buffers.\n\n`Bytes` stores immutable raw byte data. `ByteBuf` is a mutable growable byte\nbuffer for constructing binary data. Neither type is NUL-terminated by\ncontract, and both can contain byte value `0`.\n\nNotes:\n- `String` is text. Use `from_string` or `buf_append_string` to copy text\nbytes into binary storage.\n- Use `to_hex` for binary display.\n- Use `to_string_ascii` only when the bytes are known ASCII text.\n- All allocations are performed in the provided `Region`.\n- `Bytes` and `ByteBuf` have default initializers. `Bytes{}`, `ByteBuf{}`,\nand typed declarations such as `b: Bytes` create empty values in the\ncurrent region.",
+    "symbols": [
+      {
+        "name": "Bytes",
+        "kind": "struct",
+        "signature": "Bytes",
+        "doc": "Immutable byte sequence allocated in a `Region`."
+      },
+      {
+        "name": "ByteBuf",
+        "kind": "struct",
+        "signature": "ByteBuf",
+        "doc": "Mutable growable byte buffer allocated in a `Region`."
+      },
+      {
+        "name": "new",
+        "kind": "function",
+        "signature": "new(region: Region) -> Bytes",
+        "doc": "Create an empty byte sequence.\n\nThis is also the default initializer used by `Bytes{}` and typed\ndeclarations without an initializer.",
+        "throws": false
+      },
+      {
+        "name": "from_string",
+        "kind": "function",
+        "signature": "from_string(text: String, region: Region) -> Bytes",
+        "doc": "Copy a string's exact bytes into a byte sequence.",
+        "throws": false
+      },
+      {
+        "name": "len",
+        "kind": "function",
+        "signature": "len(bytes: Bytes) -> int",
+        "doc": "Get the length of a byte sequence.",
+        "throws": false
+      },
+      {
+        "name": "get",
+        "kind": "function",
+        "signature": "get(bytes: Bytes, index: int) -> char",
+        "doc": "Get one byte by index.",
+        "throws": false
+      },
+      {
+        "name": "slice",
+        "kind": "function",
+        "signature": "slice(bytes: Bytes, start: int, stop: int, region: Region) -> Bytes",
+        "doc": "Copy a byte range.",
+        "throws": false
+      },
+      {
+        "name": "equals",
+        "kind": "function",
+        "signature": "equals(left: Bytes, right: Bytes) -> bool",
+        "doc": "Return whether two byte sequences have identical contents.",
+        "throws": false
+      },
+      {
+        "name": "to_hex",
+        "kind": "function",
+        "signature": "to_hex(bytes: Bytes, region: Region) -> String",
+        "doc": "Convert bytes to lowercase hexadecimal text.",
+        "throws": false
+      },
+      {
+        "name": "to_string_ascii",
+        "kind": "function",
+        "signature": "to_string_ascii(bytes: Bytes, region: Region) -> String",
+        "doc": "Convert known ASCII text bytes to a `String`.\n\nRejects embedded NUL and byte values above `127`.",
+        "throws": true
+      },
+      {
+        "name": "buf_new",
+        "kind": "function",
+        "signature": "buf_new(region: Region) -> ByteBuf",
+        "doc": "Create an empty mutable byte buffer.\n\nThis is also the default initializer used by `ByteBuf{}` and typed\ndeclarations without an initializer.",
+        "throws": false
+      },
+      {
+        "name": "buf_from_string",
+        "kind": "function",
+        "signature": "buf_from_string(text: String, region: Region) -> ByteBuf",
+        "doc": "Create a byte buffer initialized from a string's exact bytes.",
+        "throws": false
+      },
+      {
+        "name": "buf_len",
+        "kind": "function",
+        "signature": "buf_len(buf: ByteBuf) -> int",
+        "doc": "Get the length of a byte buffer.",
+        "throws": false
+      },
+      {
+        "name": "buf_get",
+        "kind": "function",
+        "signature": "buf_get(buf: ByteBuf, index: int) -> char",
+        "doc": "Get one byte from a byte buffer by index.",
+        "throws": false
+      },
+      {
+        "name": "buf_push",
+        "kind": "function",
+        "signature": "buf_push(buf: ByteBuf, byte: char) -> void",
+        "doc": "Append one byte.",
+        "throws": false
+      },
+      {
+        "name": "buf_push_int",
+        "kind": "function",
+        "signature": "buf_push_int(buf: ByteBuf, byte: int) -> void",
+        "doc": "Append one integer value after validating it is a byte.",
+        "throws": true
+      },
+      {
+        "name": "buf_append",
+        "kind": "function",
+        "signature": "buf_append(buf: ByteBuf, bytes: Bytes) -> void",
+        "doc": "Append all bytes from an immutable byte sequence.",
+        "throws": false
+      },
+      {
+        "name": "buf_append_string",
+        "kind": "function",
+        "signature": "buf_append_string(buf: ByteBuf, text: String) -> void",
+        "doc": "Append a string's exact bytes.",
+        "throws": false
+      },
+      {
+        "name": "buf_clear",
+        "kind": "function",
+        "signature": "buf_clear(buf: ByteBuf) -> void",
+        "doc": "Clear a byte buffer without reclaiming region memory.",
+        "throws": false
+      },
+      {
+        "name": "to_bytes",
+        "kind": "function",
+        "signature": "to_bytes(buf: ByteBuf, region: Region) -> Bytes",
+        "doc": "Copy a byte buffer into an immutable byte sequence.",
+        "throws": false
+      }
+    ]
+  },
+  "char": {
+    "module": "char",
+    "doc": "Wrapper library for functions operating on single-byte character values.\n\nThese functions are byte-oriented wrappers around the host C library. They\nare not Unicode-aware character classification or case-mapping operations.",
+    "symbols": [
+      {
+        "name": "isdigit",
+        "kind": "function",
+        "signature": "isdigit(ch: char) -> bool",
+        "doc": "Wrapper around isdigit.",
+        "throws": false
+      },
+      {
+        "name": "isalpha",
+        "kind": "function",
+        "signature": "isalpha(ch: char) -> bool",
+        "doc": "Wrapper around isalpha.",
+        "throws": false
+      },
+      {
+        "name": "isalnum",
+        "kind": "function",
+        "signature": "isalnum(ch: char) -> bool",
+        "doc": "Wrapper around isalnum.",
+        "throws": false
+      },
+      {
+        "name": "isspace",
+        "kind": "function",
+        "signature": "isspace(ch: char) -> bool",
+        "doc": "Wrapper around isspace.",
+        "throws": false
+      },
+      {
+        "name": "isupper",
+        "kind": "function",
+        "signature": "isupper(ch: char) -> bool",
+        "doc": "Wrapper around isupper.",
+        "throws": false
+      },
+      {
+        "name": "islower",
+        "kind": "function",
+        "signature": "islower(ch: char) -> bool",
+        "doc": "Wrapper around islower.",
+        "throws": false
+      },
+      {
+        "name": "isxdigit",
+        "kind": "function",
+        "signature": "isxdigit(ch: char) -> bool",
+        "doc": "Wrapper around isxdigit.",
+        "throws": false
+      },
+      {
+        "name": "toupper",
+        "kind": "function",
+        "signature": "toupper(ch: char) -> char",
+        "doc": "Wrapper around toupper.",
+        "throws": false
+      },
+      {
+        "name": "tolower",
+        "kind": "function",
+        "signature": "tolower(ch: char) -> char",
+        "doc": "Wrapper around tolower.",
+        "throws": false
+      }
+    ]
+  },
+  "fs": {
+    "module": "fs",
+    "doc": "Filesystem utilities.\n\nThis module provides filesystem object and directory operations.",
+    "symbols": [
+      {
+        "name": "exists",
+        "kind": "function",
+        "signature": "exists(path: String) -> bool",
+        "doc": "Return whether a filesystem path exists.",
+        "throws": false
+      },
+      {
+        "name": "is_file",
+        "kind": "function",
+        "signature": "is_file(path: String) -> bool",
+        "doc": "Return whether a filesystem path refers to a regular file.",
+        "throws": false
+      },
+      {
+        "name": "is_dir",
+        "kind": "function",
+        "signature": "is_dir(path: String) -> bool",
+        "doc": "Return whether a filesystem path refers to a directory.",
+        "throws": false
+      },
+      {
+        "name": "is_link",
+        "kind": "function",
+        "signature": "is_link(path: String) -> bool",
+        "doc": "Inspect the path itself for a symbolic link or Windows reparse point.\n\nOn POSIX, detect symbolic links without following their targets. On Windows,\ndetect reparse points, including symbolic links and directory junctions.\nThrow if the path cannot be inspected, including when it does not exist.",
+        "throws": true
+      },
+      {
+        "name": "mkdir",
+        "kind": "function",
+        "signature": "mkdir(path: String) -> void",
+        "doc": "Create a directory.",
+        "throws": true
+      },
+      {
+        "name": "mkdir_all",
+        "kind": "function",
+        "signature": "mkdir_all(path: String) -> void",
+        "doc": "Create a directory path and any missing parents.",
+        "throws": true
+      },
+      {
+        "name": "remove_file",
+        "kind": "function",
+        "signature": "remove_file(path: String) -> void",
+        "doc": "Remove a file.",
+        "throws": true
+      },
+      {
+        "name": "remove_dir",
+        "kind": "function",
+        "signature": "remove_dir(path: String) -> void",
+        "doc": "Remove an empty directory.",
+        "throws": true
+      },
+      {
+        "name": "remove_dir_all",
+        "kind": "function",
+        "signature": "remove_dir_all(path: String) -> void",
+        "doc": "Remove a directory tree recursively.",
+        "throws": true
+      },
+      {
+        "name": "rename",
+        "kind": "function",
+        "signature": "rename(old_path: String, new_path: String) -> void",
+        "doc": "Rename or move a filesystem object.",
+        "throws": true
+      },
+      {
+        "name": "copy_file",
+        "kind": "function",
+        "signature": "copy_file(src_path: String, dst_path: String) -> void",
+        "doc": "Copy a file.",
+        "throws": true
+      },
+      {
+        "name": "_Dir",
+        "kind": "struct",
+        "signature": "_Dir",
+        "doc": ""
+      },
+      {
+        "name": "read_dir",
+        "kind": "function",
+        "signature": "read_dir(path: String, region: Region) -> Vec[String]",
+        "doc": "Return the names of entries directly inside a directory.\n\nEntry names are returned without directory prefixes.",
+        "throws": true
+      },
+      {
+        "name": "temp_dir",
+        "kind": "function",
+        "signature": "temp_dir(region: Region) -> String",
+        "doc": "Return the platform temporary directory path.",
+        "throws": false
+      }
+    ]
+  },
+  "io": {
+    "module": "io",
+    "doc": "File I/O utilities.\n\nThis module provides a minimal wrapper around basic C stdio file operations.\nSupported file modes are `\"r\"`, `\"w\"`, and `\"a\"` for text, and `\"rb\"`, `\"wb\"`,\nand `\"ab\"` for binary data.\nAll operations throw on error.",
+    "symbols": [
+      {
+        "name": "File",
+        "kind": "struct",
+        "signature": "File",
+        "doc": "Opaque file handle."
+      },
+      {
+        "name": "open",
+        "kind": "function",
+        "signature": "open(path: String, mode: String, region: Region) -> File",
+        "doc": "Open a file.\n\nSupported text modes are `\"r\"` (read), `\"w\"` (write), and `\"a\"` (append).\nBinary modes are `\"rb\"`, `\"wb\"`, and `\"ab\"`.",
+        "throws": true
+      },
+      {
+        "name": "close",
+        "kind": "function",
+        "signature": "close(file: File) -> void",
+        "doc": "Close an open file.",
+        "throws": true
+      },
+      {
+        "name": "read",
+        "kind": "function",
+        "signature": "read(file: File, region: Region) -> String",
+        "doc": "Read the full contents of a file.\n\nThe file must have been opened with `\"r\"`. Embedded NUL bytes cause an error.",
+        "throws": true
+      },
+      {
+        "name": "read_bytes",
+        "kind": "function",
+        "signature": "read_bytes(file: File, region: Region) -> bytes::Bytes",
+        "doc": "Read all bytes from a binary file, starting at the beginning.\n\nThe file must have been opened with `\"rb\"` and support seeking.\nFiles larger than `INT32_MAX` bytes are rejected.",
+        "throws": true
+      },
+      {
+        "name": "write",
+        "kind": "function",
+        "signature": "write(file: File, text: String) -> void",
+        "doc": "Write a string to a file.\n\nThe file must have been opened with `\"w\"` or `\"a\"`.",
+        "throws": true
+      },
+      {
+        "name": "write_bytes",
+        "kind": "function",
+        "signature": "write_bytes(file: File, data: bytes::Bytes) -> void",
+        "doc": "Write all bytes to a binary file.\n\nThe file must have been opened with `\"wb\"` or `\"ab\"`.",
+        "throws": true
+      },
+      {
+        "name": "write_stderr",
+        "kind": "function",
+        "signature": "write_stderr(text: String) -> void",
+        "doc": "Write a string to standard error.\n\nWrite errors are ignored.",
+        "throws": false
+      },
+      {
+        "name": "flush_stdout",
+        "kind": "function",
+        "signature": "flush_stdout() -> void",
+        "doc": "Flush buffered standard output to its underlying stream.\n\nThrow if flushing fails.",
+        "throws": true
+      },
+      {
+        "name": "read_file",
+        "kind": "function",
+        "signature": "read_file(path: String, region: Region) -> String",
+        "doc": "Read an entire file by path.",
+        "throws": true
+      },
+      {
+        "name": "read_file_bytes",
+        "kind": "function",
+        "signature": "read_file_bytes(path: String, region: Region) -> bytes::Bytes",
+        "doc": "Read an entire file as bytes by path.",
+        "throws": true
+      },
+      {
+        "name": "write_file",
+        "kind": "function",
+        "signature": "write_file(path: String, text: String) -> void",
+        "doc": "Write a string to a file by path, truncating existing contents.",
+        "throws": true
+      },
+      {
+        "name": "write_file_bytes",
+        "kind": "function",
+        "signature": "write_file_bytes(path: String, data: bytes::Bytes) -> void",
+        "doc": "Write bytes to a file by path, truncating existing contents.",
+        "throws": true
+      }
+    ]
+  },
+  "math": {
+    "module": "math",
+    "doc": "Minimal scalar math utilities.\n\nThis module is a thin wrapper over a small subset of C `<math.h>`.\nTrigonometric functions use radians.\n\nNotes:\n- Floating-point behavior follows the platform C math library (NaN/Inf propagation).\n- `is_nan` / `is_finite` return `int` (0 or 1) to avoid assuming a specific `bool` ABI.",
+    "symbols": [
+      {
+        "name": "PI",
+        "kind": "constant",
+        "signature": "PI",
+        "doc": "π (pi)."
+      },
+      {
+        "name": "E",
+        "kind": "constant",
+        "signature": "E",
+        "doc": "Euler's number e."
+      },
+      {
+        "name": "abs",
+        "kind": "function",
+        "signature": "abs(x: double) -> double",
+        "doc": "Compute the absolute value.",
+        "throws": false
+      },
+      {
+        "name": "approx_eq",
+        "kind": "function",
+        "signature": "approx_eq(a: double, b: double, eps: double) -> bool",
+        "doc": "Check whether two values are equal within a tolerance.\n\nReturns true if `abs(a - b) <= eps`.",
+        "throws": false
+      },
+      {
+        "name": "min",
+        "kind": "function",
+        "signature": "min(a: double, b: double) -> double",
+        "doc": "Return the smaller of two values.",
+        "throws": false
+      },
+      {
+        "name": "max",
+        "kind": "function",
+        "signature": "max(a: double, b: double) -> double",
+        "doc": "Return the larger of two values.",
+        "throws": false
+      },
+      {
+        "name": "sqrt",
+        "kind": "function",
+        "signature": "sqrt(x: double) -> double",
+        "doc": "Compute the square root.",
+        "throws": false
+      },
+      {
+        "name": "hypot",
+        "kind": "function",
+        "signature": "hypot(x: double, y: double) -> double",
+        "doc": "Compute the length of a two-dimensional vector.",
+        "throws": false
+      },
+      {
+        "name": "sin",
+        "kind": "function",
+        "signature": "sin(x: double) -> double",
+        "doc": "Compute the sine of an angle in radians.",
+        "throws": false
+      },
+      {
+        "name": "cos",
+        "kind": "function",
+        "signature": "cos(x: double) -> double",
+        "doc": "Compute the cosine of an angle in radians.",
+        "throws": false
+      },
+      {
+        "name": "tan",
+        "kind": "function",
+        "signature": "tan(x: double) -> double",
+        "doc": "Compute the tangent of an angle in radians.",
+        "throws": false
+      },
+      {
+        "name": "atan2",
+        "kind": "function",
+        "signature": "atan2(y: double, x: double) -> double",
+        "doc": "Compute the arctangent of `y/x` using the signs of `y` and `x`.\n\nThe result is in radians.",
+        "throws": false
+      },
+      {
+        "name": "floor",
+        "kind": "function",
+        "signature": "floor(x: double) -> double",
+        "doc": "Round down to the next integer value.",
+        "throws": false
+      },
+      {
+        "name": "ceil",
+        "kind": "function",
+        "signature": "ceil(x: double) -> double",
+        "doc": "Round up to the next integer value.",
+        "throws": false
+      },
+      {
+        "name": "round",
+        "kind": "function",
+        "signature": "round(x: double) -> double",
+        "doc": "Round to the nearest integer value.\n\nHalfway cases follow the platform C math library.",
+        "throws": false
+      },
+      {
+        "name": "pow",
+        "kind": "function",
+        "signature": "pow(x: double, y: double) -> double",
+        "doc": "Raise a value to a power.",
+        "throws": false
+      },
+      {
+        "name": "log",
+        "kind": "function",
+        "signature": "log(x: double) -> double",
+        "doc": "Compute the natural logarithm.",
+        "throws": false
+      },
+      {
+        "name": "exp",
+        "kind": "function",
+        "signature": "exp(x: double) -> double",
+        "doc": "Compute the natural exponential.",
+        "throws": false
+      },
+      {
+        "name": "fmod",
+        "kind": "function",
+        "signature": "fmod(x: double, y: double) -> double",
+        "doc": "Compute the floating-point remainder (C `fmod`).",
+        "throws": false
+      },
+      {
+        "name": "is_nan",
+        "kind": "function",
+        "signature": "is_nan(x: double) -> int",
+        "doc": "Test whether the value is NaN.",
+        "throws": false
+      },
+      {
+        "name": "is_finite",
+        "kind": "function",
+        "signature": "is_finite(x: double) -> int",
+        "doc": "Test whether the value is finite.",
+        "throws": false
+      },
+      {
+        "name": "is_inf",
+        "kind": "function",
+        "signature": "is_inf(x: double) -> int",
+        "doc": "Test whether the value is positive or negative infinity.",
+        "throws": false
+      }
+    ]
+  },
+  "path": {
+    "module": "path",
+    "doc": "Path utilities.",
+    "symbols": [
+      {
+        "name": "join",
+        "kind": "function",
+        "signature": "join(parts: Vec[String], r: Region) -> String",
+        "doc": "Join path segments using the platform separator.\n\nEmpty segments are ignored.",
+        "throws": false
+      },
+      {
+        "name": "normalize",
+        "kind": "function",
+        "signature": "normalize(path: String, r: Region) -> String",
+        "doc": "Normalize a path lexically.\n\nRepeated separators and `.` components are removed. `..` components remove\nthe preceding normal component when possible. Unresolved `..` components are\npreserved in relative paths and discarded at an absolute root.\n\nThis function does not access the filesystem. It does not resolve symlinks,\nexpand home or environment references, or support Windows UNC and device\npaths specially.",
+        "throws": false
+      },
+      {
+        "name": "basename",
+        "kind": "function",
+        "signature": "basename(path: String, r: Region) -> String",
+        "doc": "Return the last path component.",
+        "throws": false
+      },
+      {
+        "name": "dirname",
+        "kind": "function",
+        "signature": "dirname(path: String, r: Region) -> String",
+        "doc": "Return the parent directory.\n\nRoot-like inputs are kept stable.\nA path with no directory component returns `\".\"`.",
+        "throws": false
+      },
+      {
+        "name": "extname",
+        "kind": "function",
+        "signature": "extname(path: String, r: Region) -> String",
+        "doc": "Return the extension of the last path component.",
+        "throws": false
+      },
+      {
+        "name": "is_absolute",
+        "kind": "function",
+        "signature": "is_absolute(path: String) -> bool",
+        "doc": "Return whether `path` is absolute.\n\nWindows paths accept both `\\` and `/` separators.\nDrive-root forms such as `C:\\foo` are treated as absolute.",
+        "throws": false
+      }
+    ]
+  },
+  "process": {
+    "module": "process",
+    "doc": "Shell-free process execution.\n\nThis module provides a small argv-based process API. It does not invoke a\nshell, so arguments are passed as structured values instead of one quoted\ncommand string.",
+    "symbols": [
+      {
+        "name": "Result",
+        "kind": "struct",
+        "signature": "Result",
+        "doc": "Result of a completed captured child process."
+      },
+      {
+        "name": "_Result",
+        "kind": "struct",
+        "signature": "_Result",
+        "doc": ""
+      },
+      {
+        "name": "run",
+        "kind": "function",
+        "signature": "run(program: String, args: Vec[String]) -> int",
+        "doc": "Run a child process with inherited stdio and wait for it.\n\n`program` is the executable name or path. `args` contains only child\narguments, not `argv[0]`.",
+        "throws": true
+      },
+      {
+        "name": "capture",
+        "kind": "function",
+        "signature": "capture(program: String, args: Vec[String], region: Region) -> Result",
+        "doc": "Run a child process, capture stdout and stderr, and wait for it.\n\n`program` is the executable name or path. `args` contains only child\narguments, not `argv[0]`. A nonzero child exit code is returned in the\nresult and is not a thrown error.",
+        "throws": true
+      }
+    ]
+  },
+  "rand": {
+    "module": "rand",
+    "doc": "Pseudo-random number generation.",
+    "symbols": [
+      {
+        "name": "Rng",
+        "kind": "struct",
+        "signature": "Rng",
+        "doc": "Opaque random number generator state."
+      },
+      {
+        "name": "new",
+        "kind": "function",
+        "signature": "new(seed: int, region: Region) -> Rng",
+        "doc": "Create a new RNG with a deterministic seed.",
+        "throws": false
+      },
+      {
+        "name": "new_time",
+        "kind": "function",
+        "signature": "new_time(region: Region) -> Rng",
+        "doc": "Create a new RNG seeded from the current time.",
+        "throws": false
+      },
+      {
+        "name": "next_int",
+        "kind": "function",
+        "signature": "next_int(rng: Rng) -> int",
+        "doc": "Generate a non-negative random integer.",
+        "throws": false
+      },
+      {
+        "name": "next_double",
+        "kind": "function",
+        "signature": "next_double(rng: Rng) -> double",
+        "doc": "Generate a random floating-point number.",
+        "throws": false
+      },
+      {
+        "name": "range_int",
+        "kind": "function",
+        "signature": "range_int(rng: Rng, lo: int, hi: int) -> int",
+        "doc": "Generate a random integer in a half-open interval.",
+        "throws": true
+      }
+    ]
+  },
+  "region": {
+    "module": "region",
+    "doc": "Region allocator diagnostics.\n\nThis module exposes small read-only helpers for inspecting region allocator\nstate at runtime.\n\nNotes:\n- Reported sizes are allocator-level byte counts, not exact live object size.\n- `used_bytes` includes allocator padding and dead bytes left behind by\nregion growth.\n- These functions are intended for debugging and instrumentation.",
+    "symbols": [
+      {
+        "name": "used_bytes",
+        "kind": "function",
+        "signature": "used_bytes(region: Region) -> int",
+        "doc": "Return the number of allocator-consumed bytes in the region.",
+        "throws": false
+      },
+      {
+        "name": "total_bytes",
+        "kind": "function",
+        "signature": "total_bytes(region: Region) -> int",
+        "doc": "Return the total capacity of all blocks currently owned by the region.",
+        "throws": false
+      },
+      {
+        "name": "block_count",
+        "kind": "function",
+        "signature": "block_count(region: Region) -> int",
+        "doc": "Return the number of allocation blocks currently owned by the region.",
+        "throws": false
+      },
+      {
+        "name": "print_stats",
+        "kind": "function",
+        "signature": "print_stats(region: Region) -> void",
+        "doc": "Print a short region allocator summary to standard output.",
+        "throws": false
+      }
+    ]
+  },
+  "std": {
+    "module": "std",
+    "doc": "Standard utility functions.",
+    "symbols": [
+      {
+        "name": "panic",
+        "kind": "function",
+        "signature": "panic(msg: String) -> void",
+        "doc": "Terminate the program with an error message.",
+        "throws": false
+      },
+      {
+        "name": "input",
+        "kind": "function",
+        "signature": "input(region: Region) -> String",
+        "doc": "Read a line of input from standard input.",
+        "throws": false
+      }
+    ]
+  },
+  "strbuf": {
+    "module": "strbuf",
+    "doc": "Growable string buffer.\n\n`StrBuf` stores a NUL-terminated byte buffer in an region. Growth allocates a\nnew buffer in the same region and copies existing content.\n\nNotes:\n- This is a byte buffer; it does not enforce UTF-8 boundaries.\n- All allocations are performed in the provided `Region`.",
+    "symbols": [
+      {
+        "name": "StrBuf",
+        "kind": "struct",
+        "signature": "StrBuf",
+        "doc": "Opaque string buffer allocated in a `Region`."
+      },
+      {
+        "name": "new_empty",
+        "kind": "function",
+        "signature": "new_empty(region: Region) -> StrBuf",
+        "doc": "Create an empty buffer when a StrBuf is default-initialized.",
+        "throws": false
+      },
+      {
+        "name": "new",
+        "kind": "function",
+        "signature": "new(text: String, region: Region) -> StrBuf",
+        "doc": "Create a new buffer from initial content.",
+        "throws": false
+      },
+      {
+        "name": "append",
+        "kind": "function",
+        "signature": "append(buf: StrBuf, text: String) -> void",
+        "doc": "Append a string to the end of the buffer.",
+        "throws": false
+      },
+      {
+        "name": "append_char",
+        "kind": "function",
+        "signature": "append_char(buf: StrBuf, ch: char) -> void",
+        "doc": "Append a single byte to the end of the buffer.",
+        "throws": false
+      },
+      {
+        "name": "pop",
+        "kind": "function",
+        "signature": "pop(buf: StrBuf) -> char",
+        "doc": "Pop a single byte from the end of the buffer.",
+        "throws": false
+      },
+      {
+        "name": "len",
+        "kind": "function",
+        "signature": "len(buf: StrBuf) -> int",
+        "doc": "Get the length of the buffer in bytes.",
+        "throws": false
+      },
+      {
+        "name": "clear",
+        "kind": "function",
+        "signature": "clear(buf: StrBuf) -> void",
+        "doc": "Clears the buffer.\n\nDoes not deallocate or free anything, just resets the buffer pointer.",
+        "throws": false
+      },
+      {
+        "name": "print",
+        "kind": "function",
+        "signature": "print(buf: StrBuf) -> void",
+        "doc": "Prints the buffer.",
+        "throws": false
+      },
+      {
+        "name": "to_string",
+        "kind": "function",
+        "signature": "to_string(buf: StrBuf, region: Region) -> String",
+        "doc": "Converts the buffer contents to a String.",
+        "throws": false
+      }
+    ]
+  },
+  "string": {
+    "module": "string",
+    "doc": "String utilities.\n\n`String` stores UTF-8 bytes, but the operations in this module are byte-based.\nLengths, indices, and slices refer to byte offsets, not Unicode characters.",
+    "symbols": [
+      {
+        "name": "from_int",
+        "kind": "function",
+        "signature": "from_int(value: int, region: Region) -> String",
+        "doc": "Convert an integer to a string.",
+        "throws": false
+      },
+      {
+        "name": "from_double",
+        "kind": "function",
+        "signature": "from_double(value: double, region: Region) -> String",
+        "doc": "Convert a double to a string.",
+        "throws": false
+      },
+      {
+        "name": "from_bool",
+        "kind": "function",
+        "signature": "from_bool(value: bool, region: Region) -> String",
+        "doc": "Convert a boolean to a string.",
+        "throws": false
+      },
+      {
+        "name": "from_char",
+        "kind": "function",
+        "signature": "from_char(value: char, region: Region) -> String",
+        "doc": "Convert a character to a string.",
+        "throws": false
+      },
+      {
+        "name": "slice",
+        "kind": "function",
+        "signature": "slice(s: String, from: int, to: int, region: Region) -> String",
+        "doc": "Return a substring of `s` from index `start` (inclusive) to `end` (exclusive).",
+        "throws": true
+      },
+      {
+        "name": "to_int",
+        "kind": "function",
+        "signature": "to_int(s: String) -> int",
+        "doc": "Convert a string to an integer.",
+        "throws": true
+      },
+      {
+        "name": "to_double",
+        "kind": "function",
+        "signature": "to_double(s: String) -> double",
+        "doc": "Convert a string to a double.",
+        "throws": true
+      },
+      {
+        "name": "compare",
+        "kind": "function",
+        "signature": "compare(left: String, right: String) -> int",
+        "doc": "Compare two strings lexicographically by byte value.\n\nequal, or a value greater than zero if `left` follows `right`.",
+        "throws": false
+      },
+      {
+        "name": "replace",
+        "kind": "function",
+        "signature": "replace(s: String, needle: String, repl: String, region: Region) -> String",
+        "doc": "Replace all occurrences of `needle` in `s` with `repl`.\n\nIf `needle` is empty, the function returns a copy of `s`.",
+        "throws": false
+      },
+      {
+        "name": "copy",
+        "kind": "function",
+        "signature": "copy(s: String, region: Region) -> String",
+        "doc": "Copies a string to new destination region.",
+        "throws": false
+      },
+      {
+        "name": "starts_with",
+        "kind": "function",
+        "signature": "starts_with(s: String, prefix: String) -> bool",
+        "doc": "Return whether `s` starts with `prefix`.",
+        "throws": false
+      },
+      {
+        "name": "ends_with",
+        "kind": "function",
+        "signature": "ends_with(s: String, suffix: String) -> bool",
+        "doc": "Return whether `s` ends with `suffix`.",
+        "throws": false
+      },
+      {
+        "name": "trim",
+        "kind": "function",
+        "signature": "trim(s: String, region: Region) -> String",
+        "doc": "Return a copy of `s` with leading and trailing whitespace removed.\n\nWhitespace is classified using `char::isspace`.",
+        "throws": false
+      },
+      {
+        "name": "find",
+        "kind": "function",
+        "signature": "find(s: String, needle: String) -> int",
+        "doc": "Find the first occurrence of `needle` in `s`.\n\nReturns the start byte index of the first match, or `-1` if no match exists.",
+        "throws": false
+      },
+      {
+        "name": "contains",
+        "kind": "function",
+        "signature": "contains(s: String, needle: String) -> bool",
+        "doc": "Return whether `s` contains `needle` as a substring.\n\nAn empty `needle` is contained in every string, including an empty string.",
+        "throws": false
+      },
+      {
+        "name": "split",
+        "kind": "function",
+        "signature": "split(s: String, delim: String, r: Region) -> Vec[String]",
+        "doc": "Split a string by a delimiter.",
+        "throws": false
+      },
+      {
+        "name": "join",
+        "kind": "function",
+        "signature": "join(parts: Vec[String], delim: String, r: Region) -> String",
+        "doc": "Join strings from `parts` with `delim` inserted between adjacent elements.\n\nIf `parts` is empty, the function returns an empty string.",
+        "throws": false
+      }
+    ]
+  },
+  "sys": {
+    "module": "sys",
+    "doc": "System utilities.",
+    "symbols": [
+      {
+        "name": "exit",
+        "kind": "function",
+        "signature": "exit(code: int) -> void",
+        "doc": "Terminate the process with a status code.",
+        "throws": false
+      },
+      {
+        "name": "system",
+        "kind": "function",
+        "signature": "system(cmd: String) -> int",
+        "doc": "Execute a command using the host system shell.",
+        "throws": false
+      },
+      {
+        "name": "hasenv_raw",
+        "kind": "function",
+        "signature": "hasenv_raw(name: String) -> bool",
+        "doc": "Check whether an environment variable exists.",
+        "throws": false
+      },
+      {
+        "name": "getenv_raw",
+        "kind": "function",
+        "signature": "getenv_raw(name: String, region: Region) -> String",
+        "doc": "Get a present environment variable value.",
+        "throws": false
+      },
+      {
+        "name": "getenv",
+        "kind": "function",
+        "signature": "getenv(name: String, region: Region) -> Option[String]",
+        "doc": "Get an environment variable value.",
+        "throws": false
+      },
+      {
+        "name": "executable_path",
+        "kind": "function",
+        "signature": "executable_path(region: Region) -> String",
+        "doc": "Return the absolute path of the running executable.",
+        "throws": true
+      },
+      {
+        "name": "cwd",
+        "kind": "function",
+        "signature": "cwd(region: Region) -> String",
+        "doc": "Return the current working directory.",
+        "throws": false
+      },
+      {
+        "name": "platform",
+        "kind": "function",
+        "signature": "platform(region: Region) -> String",
+        "doc": "Return a short platform identifier string.",
+        "throws": false
+      }
+    ]
+  },
+  "testing": {
+    "module": "testing",
+    "doc": "Testing utilities.",
+    "symbols": [
+      {
+        "name": "TestSuite",
+        "kind": "struct",
+        "signature": "TestSuite",
+        "doc": "Test suite state."
+      },
+      {
+        "name": "suite_new",
+        "kind": "function",
+        "signature": "suite_new(r: Region) -> TestSuite",
+        "doc": "Create a new test suite.",
+        "throws": false
+      },
+      {
+        "name": "suite_finish",
+        "kind": "function",
+        "signature": "suite_finish(suite: TestSuite) -> void",
+        "doc": "Print suite summary and exit non-zero if any test failed.",
+        "throws": false
+      },
+      {
+        "name": "suite_assert",
+        "kind": "function",
+        "signature": "suite_assert(suite: TestSuite, cond: bool, s: Site) -> void",
+        "doc": "Test suite assertion function.",
+        "throws": false
+      }
+    ]
+  },
+  "time": {
+    "module": "time",
+    "doc": "Time utilities for elapsed-time measurement and basic log timestamps.",
+    "symbols": [
+      {
+        "name": "monotonic_ms",
+        "kind": "function",
+        "signature": "monotonic_ms() -> int",
+        "doc": "Return milliseconds elapsed since the first call in this process.\n\nUse this for benchmarking and measuring durations. The returned value is\nprocess-relative and saturates at the largest Jik `int` value.",
+        "throws": false
+      },
+      {
+        "name": "unix_seconds",
+        "kind": "function",
+        "signature": "unix_seconds() -> int",
+        "doc": "Return the current Unix timestamp in seconds.\n\nUse this for basic log timestamps. The function returns `0` if the current\ntime cannot be represented by Jik's `int` type.",
+        "throws": false
+      },
+      {
+        "name": "sleep",
+        "kind": "function",
+        "signature": "sleep(ms: int) -> void",
+        "doc": "Sleep for approximately `ms` milliseconds.\n\nNon-positive durations return immediately.",
+        "throws": false
+      }
+    ]
+  }
+}

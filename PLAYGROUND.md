@@ -4,6 +4,19 @@
 **Generate C** stops after translation. Both use the same release of the Jik
 compiler and let visitors inspect and download the generated C.
 
+## Editor suggestions
+
+Type `string::` to browse the module's functions, types and constants. Keep
+typing to filter the list. Use the arrow keys to select a suggestion and
+Tab or Enter to insert its name. Escape closes the list and Ctrl+Space
+reopens it. Import aliases work too.
+
+Hover over a qualified name to see its signature and documentation. Inside
+a call, the editor highlights the current parameter. Suggestions use the
+VS Code extension's `stdlib-index.json` bundled with the selected Jik release.
+The editor can suggest an unimported module and will show the required
+`use` statement. It leaves imports up to you.
+
 ## Sharing code
 
 Select **Share** beside **Save .jik** to copy a snapshot of the editor and

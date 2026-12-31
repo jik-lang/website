@@ -1,6 +1,7 @@
 import { examples } from './examples.js';
 import { readSharedSource, shareUrl, sourceLimit } from './share.js';
 import { indentSelection, highlightC } from './editor.js';
+import { attachHints } from './hints.js';
 
 const get = name => document.querySelector(`#playground-${name}`);
 const source = get('source');
@@ -19,6 +20,7 @@ source.addEventListener('scroll', () => { highlight.scrollTop = source.scrollTop
 source.addEventListener('input', paintSource);
 let leaveEditor = false;
 source.addEventListener('keydown', event => {
+  if (event.defaultPrevented) { leaveEditor = false; return; }
   if (event.key === 'Escape') { leaveEditor = true; return; }
   if (event.key !== 'Tab') { leaveEditor = false; return; }
   if (leaveEditor || source.readOnly) { leaveEditor = false; return; }
@@ -249,6 +251,10 @@ try {
   get('release').textContent = 'Jik ' + version.release;
   get('release').href = `https://github.com/jik-lang/jik/releases/tag/${version.release}`;
   get('release').hidden = false;
+  fetch(new URL(`../assets/playground/${version.release}/stdlib-index.json?v=${encodeURIComponent(version.buildId)}`, import.meta.url))
+    .then(response => response.json())
+    .then(index => attachHints(source, index))
+    .catch(error => console.warn('Playground suggestions unavailable', error));
   busy(false);
   if (importError) setStatus(importError, 'error');
   else if (shared) setStatus('Shared code loaded. Select Run or Generate C.', 'ready');

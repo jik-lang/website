@@ -134,10 +134,13 @@ async function main() {
   const version = { release: release.tag_name, compilerCommit: commit, buildId: sha256(Buffer.concat([js, wasm])).slice(0, 20), bootstrap: actualVersion,
     emscripten: execFileSync(python, [path.join(sdk, 'upstream/emscripten/emcc.py'), '--version'], { env, encoding: 'utf8' }).split(/\r?\n/)[0] };
   const directory = path.join(root, 'assets/playground');
+  const index = fs.readFileSync(path.join(sources, 'tools/vscode-jik/data/stdlib-index.json'));
+  if (!JSON.parse(index).string?.symbols?.length) throw new Error('Missing standard library completions');
   const destination = path.join(directory, release.tag_name);
   fs.mkdirSync(destination, { recursive: true });
   fs.writeFileSync(path.join(destination, 'compiler.js'), js);
   fs.writeFileSync(path.join(destination, 'compiler.wasm'), wasm);
+  fs.writeFileSync(path.join(destination, 'stdlib-index.json'), index);
   fs.writeFileSync(path.join(destination, 'version.json'), JSON.stringify(version, null, 2) + '\n');
   fs.copyFileSync(path.join(sources, 'LICENSE'), path.join(destination, 'LICENSE.txt'));
   writeCatalog(directory);

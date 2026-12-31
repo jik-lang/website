@@ -111,6 +111,37 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     })()`);
     assert.equal(check.result.exceptionDetails, undefined, JSON.stringify(check));
     for (const result of check.result.result.value) { assert.ok(result.pass, JSON.stringify(result)); console.log('BROWSER PASS: ' + result.name); }
+    const suggestions = await evaluate(`(() => {
+      const get = name => document.querySelector('#playground-' + name);
+      const source = get('source');
+      source.focus();
+      source.value = 'use "jik/string" as s\\ns::';
+      source.dispatchEvent(new Event('input'));
+      const options = get('options');
+      const first = source.getAttribute('aria-activedescendant');
+      if (options.children.length < 2 || get('hints').hidden || !first) return 'missing suggestions';
+      const key = value => source.dispatchEvent(new KeyboardEvent('keydown', { key: value, cancelable: true }));
+      key('ArrowDown');
+      if (first === source.getAttribute('aria-activedescendant')) return 'navigation';
+      source.value += 'sli';
+      source.dispatchEvent(new Event('input'));
+      if (!get('detail').textContent.includes('s::slice(')) return 'signature';
+      key('Tab');
+      if (!source.value.endsWith('s::slice')) return 'insert';
+      source.value += '("a,b", ';
+      source.dispatchEvent(new Event('input'));
+      if (!get('detail').querySelector('strong')?.textContent.includes('from: int')) return 'argument';
+      key('Escape');
+      if (!get('hints').hidden) return 'dismiss';
+      source.value = 'math::';
+      source.dispatchEvent(new Event('input'));
+      const option = options.firstElementChild;
+      const name = option.textContent.replace('()', '');
+      option.click();
+      return source.value === 'math::' + name && get('detail').textContent.includes('jik/math');
+    })()`);
+    assert.equal(suggestions.result.result.value, true, 'Completion check: ' + suggestions.result.result.value);
+    console.log('BROWSER PASS: standard library completions, keyboard, click and signature help');
     const editor = await evaluate(`(() => {
       const source = document.querySelector('#playground-source');
       source.value = ${JSON.stringify(cases[0].source)};
@@ -168,6 +199,31 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     const mobile = await evaluate('document.documentElement.scrollWidth <= window.innerWidth');
     assert.equal(mobile.result.result.value, true, 'Playground must not overflow on a narrow screen');
     console.log('BROWSER PASS: narrow layout');
+    const hints = await evaluate(`(async () => {
+      const get = name => document.querySelector('#playground-' + name);
+      const source = get('source');
+      source.focus();
+      source.value = 'use "jik/string"\\nstring::slice("abc", 0, 1)';
+      source.scrollTop = 0;
+      source.dispatchEvent(new Event('input'));
+      const box = source.getBoundingClientRect();
+      const style = getComputedStyle(source);
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = style.fontSize + ' ' + style.fontFamily;
+      source.dispatchEvent(new MouseEvent('mousemove', {
+        clientX: box.left + parseFloat(style.paddingLeft) + ctx.measureText('string::sl').width,
+        clientY: box.top + parseFloat(style.paddingTop) + 1.5 * parseFloat(style.lineHeight)
+      }));
+      await new Promise(resolve => setTimeout(resolve, 400));
+      if (get('hints').hidden || !get('detail').textContent.includes('string::slice(')) return 'hover';
+      source.value = '\\n'.repeat(10) + 'string::';
+      source.dispatchEvent(new Event('input'));
+      const popup = get('hints').getBoundingClientRect();
+      return popup.width > 0 && popup.left >= 0 && popup.right <= innerWidth &&
+        popup.top >= box.top && popup.bottom <= box.bottom && get('options').clientHeight > 0;
+    })()`);
+    assert.equal(hints.result.result.value, true, 'Signature hover and narrow completion menu');
+    console.log('BROWSER PASS: signature hover and narrow completion menu');
     const controlsFit = await evaluate(`(() => {
       const button = document.querySelector('#playground-download').getBoundingClientRect();
       const panel = document.querySelector('#playground-output').closest('.playground-panel').getBoundingClientRect();
