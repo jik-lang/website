@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>utf8 - Jik Documentation</title>
+  <meta property="og:site_name" content="Jik">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jik-lang.org/docs/jiklib/utf8.html">
+  <meta property="og:title" content="utf8 - Jik Documentation">
+  <meta property="og:description" content="UTF-8 validation, conversion, and text operations. See the Jik standard library reference for jik/utf8.">
+  <meta property="og:image" content="https://jik-lang.org/assets/jik-social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jik Programming Language and the Jik logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="header-logo" href="../../index.html" aria-label="Jik home">
+          <img src="../../assets/jik-logo-mark.png" alt="">
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="site-navigation" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <nav id="site-navigation" class="site-nav" aria-label="Main navigation">
+          <a href="../../index.html">Home</a>
+          <a href="../../news.html">News</a>
+          <a href="../../install.html">Install</a>
+          <a href="../../playground.html">Playground</a>
+          <a href="../../examples.html">Examples</a>
+          <a href="../index.html">Docs</a>
+          <a href="../../packages.html">Packages</a>
+          <a href="https://github.com/jik-lang/jik">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="container docs-layout">
+        <aside class="docs-sidebar" aria-label="Documentation">
+          <h2>Documentation</h2>
+          <form class="docs-search" role="search">
+            <input class="docs-search-input" type="search" aria-label="Search documentation" placeholder="Search docs" autocomplete="off" data-docs-index="../search-index.js">
+            <div class="docs-search-results" aria-live="polite"></div>
+          </form>
+          <a href="../index.html">Jik Docs</a>
+          <a href="../cli.html">Jik CLI Reference</a>
+          <a href="../grammar.html">Jik Grammar Reference</a>
+          <a href="../known-issues.html">Known limitations</a>
+          <a href="../overview/20-standard-library.html">Jik Standard Library</a>
+          <a href="../overview.html">Jik Language Overview</a>
+          <a href="../development.html">Development notes and roadmap</a>
+          <a href="../overview/01-introduction.html">1. Introduction</a>
+          <a href="../overview/02-running-jik-code.html">2. Running Jik Code</a>
+          <a href="../overview/03-files-modules-and-imports.html">3. Files, Modules, and Imports</a>
+          <a href="../overview/04-basic-syntax-and-structure.html">4. Basic Syntax and Structure</a>
+          <a href="../overview/05-values-and-types.html">5. Values and Types</a>
+          <a href="../overview/06-variables-and-assignment.html">6. Variables and Assignment</a>
+          <a href="../overview/07-structs.html">7. Structs</a>
+          <a href="../overview/08-memory-management.html">8. Memory management in Jik</a>
+          <a href="../overview/09-enumerations.html">9. Enumerations</a>
+          <a href="../overview/10-options.html">10. Options</a>
+          <a href="../overview/11-variants.html">11. Variants</a>
+          <a href="../overview/12-strings.html">12. Strings</a>
+          <a href="../overview/13-vectors.html">13. Vectors</a>
+          <a href="../overview/14-dictionaries.html">14. Dictionaries</a>
+          <a href="../overview/15-tables.html">15. Tables</a>
+          <a href="../overview/16-control-flow.html">16. Control Flow</a>
+          <a href="../overview/17-error-handling.html">17. Error handling</a>
+          <a href="../overview/18-ffi-c-interop.html">18. Foreign Function Interface (C interop)</a>
+          <a href="../overview/19-builtins.html">19. Builtins</a>
+        </aside>
+        <details class="docs-mobile-nav">
+          <summary>Browse documentation</summary>
+          <nav aria-label="Documentation">
+          <form class="docs-search" role="search">
+            <input class="docs-search-input" type="search" aria-label="Search documentation" placeholder="Search docs" autocomplete="off" data-docs-index="../search-index.js">
+            <div class="docs-search-results" aria-live="polite"></div>
+          </form>
+            <a href="../index.html">Jik Docs</a>
+            <a href="../cli.html">Jik CLI Reference</a>
+            <a href="../grammar.html">Jik Grammar Reference</a>
+            <a href="../known-issues.html">Known limitations</a>
+            <a href="../overview/20-standard-library.html">Jik Standard Library</a>
+            <a href="../overview.html">Jik Language Overview</a>
+            <a href="../development.html">Development notes and roadmap</a>
+            <a href="../overview/01-introduction.html">1. Introduction</a>
+            <a href="../overview/02-running-jik-code.html">2. Running Jik Code</a>
+            <a href="../overview/03-files-modules-and-imports.html">3. Files, Modules, and Imports</a>
+            <a href="../overview/04-basic-syntax-and-structure.html">4. Basic Syntax and Structure</a>
+            <a href="../overview/05-values-and-types.html">5. Values and Types</a>
+            <a href="../overview/06-variables-and-assignment.html">6. Variables and Assignment</a>
+            <a href="../overview/07-structs.html">7. Structs</a>
+            <a href="../overview/08-memory-management.html">8. Memory management in Jik</a>
+            <a href="../overview/09-enumerations.html">9. Enumerations</a>
+            <a href="../overview/10-options.html">10. Options</a>
+            <a href="../overview/11-variants.html">11. Variants</a>
+            <a href="../overview/12-strings.html">12. Strings</a>
+            <a href="../overview/13-vectors.html">13. Vectors</a>
+            <a href="../overview/14-dictionaries.html">14. Dictionaries</a>
+            <a href="../overview/15-tables.html">15. Tables</a>
+            <a href="../overview/16-control-flow.html">16. Control Flow</a>
+            <a href="../overview/17-error-handling.html">17. Error handling</a>
+            <a href="../overview/18-ffi-c-interop.html">18. Foreign Function Interface (C interop)</a>
+            <a href="../overview/19-builtins.html">19. Builtins</a>
+          </nav>
+        </details>
+        <article class="docs-content">
+<h1 id="utf8">utf8</h1>
+<p>UTF-8 validation, conversion, and text operations.</p>
+<p>A <strong>code point</strong> is a number that represents a letter, a symbol, a combining accent, or another part of text. UTF-8 encodes each code point in one to four bytes. For example, <code>&quot;A😀B&quot;</code> contains three code points and occupies six bytes.</p>
+<p>| Character | Code point index | Byte offset | Width in bytes | |---|---:|---:|---:| | A | 0 | 0 | 1 | | 😀 | 1 | 1 | 4 | | B | 2 | 5 | 1 |</p>
+<p><code>at</code> and <code>slice</code> take code point indices. <code>codepoint</code> and <code>width</code> take byte offsets. Both start at zero.</p>
+<h2 id="types">Types</h2>
+<h3 id="text"><code>Text</code></h3>
+<p>Validated UTF-8 text allocated in a <code>Region</code>. <code>Text{}</code> creates empty text. A zero byte represents the Unicode character U+0000 (NUL).</p>
+<p>Treat <code>Text</code> as immutable. The fields <code>_data</code> and <code>_count</code> are internal by convention. Changing them can invalidate the text or its code point count.</p>
+<p><strong>Example</strong></p>
+<pre><code class="language-jik">use &quot;jik/utf8&quot;
+
+func main():
+    text := must utf8::from_string(&quot;A😀B&quot;)
+    middle := must text.at(1)
+    println(must middle.to_string())    // 😀
+
+    part := must text.slice(1, 3)
+    println(must part.to_string())      // 😀B
+
+    for ch in text.chars():
+        println(must ch.to_string())
+    end
+end</code></pre>
+<h2 id="functions">Functions</h2>
+<h3 id="throws-at-foreign-text-text-index-int-r-region-text"><code>throws at(foreign text: Text, index: int, r: Region) -&gt; Text</code></h3>
+<p>Extract one code point by index.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>foreign text: Text</code> - Source text.</li>
+  <li><code>index: int</code> - Zero-based code point index.</li>
+  <li><code>r: Region</code> - Allocation region for the result.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>A new <code>Text</code> containing the selected code point.</li>
+</ul>
+<p><strong>Throws</strong></p>
+<ul>
+  <li>If <code>index</code> is negative or greater than or equal to <code>text.len()</code>.</li>
+</ul>
+<p><strong>Notes</strong></p>
+<ul>
+  <li>Each call scans from the beginning. For iteration, consider <code>chars</code> or <code>width</code>.</li>
+</ul>
+<p>---</p>
+<h3 id="chars-foreign-text-text-r-region-vec-text"><code>chars(foreign text: Text, r: Region) -&gt; Vec[Text]</code></h3>
+<p>Split the text into individual code points.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>foreign text: Text</code> - Source text.</li>
+  <li><code>r: Region</code> - Allocation region for the result.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>A vector containing a separate <code>Text</code> for each code point, in order.</li>
+</ul>
+<p><strong>Notes</strong></p>
+<ul>
+  <li>For large inputs, walking by byte offset with <code>width</code> avoids allocating a vector and its entries.</li>
+</ul>
+<p>---</p>
+<h3 id="throws-codepoint-text-text-offset-int-int"><code>throws codepoint(text: Text, offset: int) -&gt; int</code></h3>
+<p>Decode one code point at a byte offset.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>text: Text</code> - Source text.</li>
+  <li><code>offset: int</code> - Zero-based byte offset of the first byte of a code point.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>The numeric value of the code point. For example, the emoji in <code>&quot;A😀B&quot;</code> starts at byte offset 1 and has the value 128512.</li>
+</ul>
+<p><strong>Throws</strong></p>
+<ul>
+  <li>If <code>offset</code> is negative, at or beyond <code>text.size()</code>, or in the middle of a code point.</li>
+</ul>
+<p>---</p>
+<h3 id="codepoints-foreign-text-text-r-region-vec-int"><code>codepoints(foreign text: Text, r: Region) -&gt; Vec[int]</code></h3>
+<p>Collect the numeric code points in the text.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>foreign text: Text</code> - Source text.</li>
+  <li><code>r: Region</code> - Allocation region for the result.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>A vector of integers in text order. For <code>&quot;A😀B&quot;</code>, the result is <code>[65, 128512, 66]</code>.</li>
+</ul>
+<p>---</p>
+<h3 id="throws-concat-foreign-left-text-foreign-right-text-r-region-text"><code>throws concat(foreign left: Text, foreign right: Text, r: Region) -&gt; Text</code></h3>
+<p>Join two texts. For repeated appends, use <a href="./textbuf.html"><code>jik/textbuf</code></a> to avoid copying the entire accumulated text at each step.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>foreign left: Text</code> - First text.</li>
+  <li><code>foreign right: Text</code> - Second text.</li>
+  <li><code>r: Region</code> - Allocation region for the result.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>A new <code>Text</code> containing <code>left</code> followed by <code>right</code>, including any NUL characters.</li>
+</ul>
+<p><strong>Throws</strong></p>
+<ul>
+  <li>If the combined size exceeds 2,147,483,647 bytes.</li>
+</ul>
+<p><strong>Example</strong></p>
+<pre><code class="language-jik">hello := must utf8::from_string(&quot;Hello &quot;)
+world := must utf8::from_string(&quot;世界&quot;)
+message := must utf8::concat(hello, world)
+println(must message.to_string())    // Hello 世界</code></pre>
+<p>---</p>
+<h3 id="encoded-text-text-bytes-bytes"><code>encoded(text: Text) -&gt; bytes::Bytes</code></h3>
+<p>Access the immutable UTF-8 bytes without copying them.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>text: Text</code> - Source text.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>The existing <code>bytes::Bytes</code> in the text's region, including any zero bytes.</li>
+</ul>
+<p><strong>Notes</strong></p>
+<ul>
+  <li>This operation takes constant time. Use <code>to_bytes</code> for an independent copy in a different region.</li>
+</ul>
+<p><strong>Example</strong></p>
+<pre><code class="language-jik">text := must utf8::from_string(&quot;🌴&quot;)
+println(bytes::to_hex(text.encoded()))    // f09f8cb4</code></pre>
+<p>---</p>
+<h3 id="equals-foreign-left-text-foreign-right-text-bool"><code>equals(foreign left: Text, foreign right: Text) -&gt; bool</code></h3>
+<p>Compare two texts byte for byte. The inputs can belong to different regions.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>foreign left: Text</code> - First text.</li>
+  <li><code>foreign right: Text</code> - Second text.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li><code>true</code> if both texts contain exactly the same bytes, otherwise <code>false</code>.</li>
+</ul>
+<p><strong>Notes</strong></p>
+<ul>
+  <li>Two texts can look alike and compare unequal. For example, a single <code>é</code> differs from an <code>e</code> followed by a combining acute accent.</li>
+</ul>
+<p>---</p>
+<h3 id="throws-from-bytes-foreign-data-bytes-bytes-r-region-text"><code>throws from_bytes(foreign data: bytes::Bytes, r: Region) -&gt; Text</code></h3>
+<p>Validate and copy a byte sequence.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>foreign data: bytes::Bytes</code> - Source byte sequence.</li>
+  <li><code>r: Region</code> - Allocation region for the result.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>A new <code>Text</code> preserving all input bytes, including zero bytes.</li>
+</ul>
+<p><strong>Throws</strong></p>
+<ul>
+  <li>If the input contains invalid UTF-8. The error reports the byte offset where the first invalid sequence starts.</li>
+  <li>If the input exceeds 2,147,483,647 bytes.</li>
+</ul>
+<p>---</p>
+<h3 id="throws-from-codepoint-value-int-r-region-text"><code>throws from_codepoint(value: int, r: Region) -&gt; Text</code></h3>
+<p>Encode a single Unicode code point as UTF-8.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>value: int</code> - Numeric Unicode code point.</li>
+  <li><code>r: Region</code> - Allocation region for the result.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>A new <code>Text</code> containing one code point. For example, <code>must utf8::from_codepoint(128512)</code> produces <code>&quot;😀&quot;</code>.</li>
+</ul>
+<p><strong>Throws</strong></p>
+<ul>
+  <li>If <code>value</code> is negative, exceeds 1,114,111, or falls in the reserved surrogate range from 55,296 through 57,343.</li>
+</ul>
+<p>---</p>
+<h3 id="throws-from-string-foreign-s-string-r-region-text"><code>throws from_string(foreign s: String, r: Region) -&gt; Text</code></h3>
+<p>Validate and copy the UTF-8 bytes of a Jik string.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>foreign s: String</code> - Source string.</li>
+  <li><code>r: Region</code> - Allocation region for the result.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>A new <code>Text</code> containing the validated string.</li>
+</ul>
+<p><strong>Throws</strong></p>
+<ul>
+  <li>If the input contains invalid UTF-8. The error reports the byte offset where the first invalid sequence starts.</li>
+  <li>If the input exceeds 2,147,483,647 bytes.</li>
+</ul>
+<p>---</p>
+<h3 id="len-text-text-int"><code>len(text: Text) -&gt; int</code></h3>
+<p>Count the code points in the text.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>text: Text</code> - Source text.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>The number of Unicode code points.</li>
+</ul>
+<p><strong>Notes</strong></p>
+<ul>
+  <li>One visible character can contain several code points. A letter followed by a combining accent counts as two.</li>
+</ul>
+<p>---</p>
+<h3 id="size-text-text-int"><code>size(text: Text) -&gt; int</code></h3>
+<p>Measure the length of the UTF-8 encoding.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>text: Text</code> - Source text.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>The number of bytes in the text.</li>
+</ul>
+<p><strong>Example</strong></p>
+<pre><code class="language-jik">text := must utf8::from_string(&quot;A😀B&quot;)
+println(text.len())     // 3
+println(text.size())    // 6</code></pre>
+<p>---</p>
+<h3 id="throws-slice-foreign-text-text-start-int-stop-int-r-region-text"><code>throws slice(foreign text: Text, start: int, stop: int, r: Region) -&gt; Text</code></h3>
+<p>Copy a range of code points.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>foreign text: Text</code> - Source text.</li>
+  <li><code>start: int</code> - First code point index to include, starting at zero.</li>
+  <li><code>stop: int</code> - First code point index to exclude.</li>
+  <li><code>r: Region</code> - Allocation region for the result.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>A new <code>Text</code> containing the selected range. Equal bounds produce empty text.</li>
+</ul>
+<p><strong>Throws</strong></p>
+<ul>
+  <li>If <code>start</code> is negative, <code>stop</code> is less than <code>start</code>, or <code>stop</code> exceeds <code>text.len()</code>.</li>
+</ul>
+<p><strong>Notes</strong></p>
+<ul>
+  <li>A slice always contains complete code points. It can still separate a combining accent from its letter.</li>
+</ul>
+<p>---</p>
+<h3 id="to-bytes-foreign-text-text-r-region-bytes-bytes"><code>to_bytes(foreign text: Text, r: Region) -&gt; bytes::Bytes</code></h3>
+<p>Copy the UTF-8 encoding into a byte sequence.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>foreign text: Text</code> - Source text.</li>
+  <li><code>r: Region</code> - Allocation region for the result.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>A new <code>bytes::Bytes</code> containing all bytes, including zero bytes.</li>
+</ul>
+<p><strong>Notes</strong></p>
+<ul>
+  <li>Use <code>encoded</code> to read the bytes directly in the text's region.</li>
+  <li><code>io::write_file_bytes</code> can write the result to a file.</li>
+</ul>
+<p>---</p>
+<h3 id="throws-to-string-foreign-text-text-r-region-string"><code>throws to_string(foreign text: Text, r: Region) -&gt; String</code></h3>
+<p>Copy the text into a Jik string for printing or other string operations.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>foreign text: Text</code> - Source text.</li>
+  <li><code>r: Region</code> - Allocation region for the result.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>A new <code>String</code> containing the UTF-8 bytes.</li>
+</ul>
+<p><strong>Throws</strong></p>
+<ul>
+  <li>If the text contains NUL. The error reports the byte offset of the first NUL.</li>
+</ul>
+<p><strong>Notes</strong></p>
+<ul>
+  <li>Jik strings cannot contain zero bytes. To preserve them, call <code>to_bytes</code>.</li>
+  <li>If characters look garbled in Windows Command Prompt, run <code>chcp 65001</code> before running your program.</li>
+</ul>
+<p>---</p>
+<h3 id="throws-width-text-text-offset-int-int"><code>throws width(text: Text, offset: int) -&gt; int</code></h3>
+<p>Get the width of one code point at a byte offset.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>text: Text</code> - Source text.</li>
+  <li><code>offset: int</code> - Zero-based byte offset of the first byte of a code point.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>The number of bytes occupied by the code point, from 1 to 4.</li>
+</ul>
+<p><strong>Throws</strong></p>
+<ul>
+  <li>If <code>offset</code> is negative, at or beyond <code>text.size()</code>, or in the middle of a code point.</li>
+</ul>
+<p><strong>Notes</strong></p>
+<ul>
+  <li>To walk the text, start at byte offset zero and advance by the width of each code point.</li>
+</ul>
+<p><strong>Example</strong></p>
+<pre><code class="language-jik">text := must utf8::from_string(&quot;A😀B&quot;)
+offset := 0
+while offset &lt; text.size():
+    point := must text.codepoint(offset)
+    println(point)
+    offset += must text.width(offset)
+end</code></pre>
+
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>&copy; 2026 Radovan Horvat. Jik is MIT licensed.</span>
+        <span>
+          Contact: <a href="mailto:contact@jik-lang.org">contact@jik-lang.org</a>
+          &middot;
+          <a href="https://discord.gg/cnA8X5yKeA">Discord</a>
+          &middot;
+          <a href="https://github.com/jik-lang/jik/issues">Report an issue</a>
+        </span>
+        <iframe src="https://github.com/sponsors/radovanhorvat/button" title="Sponsor radovanhorvat" height="32" width="114" style="border: 0; border-radius: 6px;"></iframe>
+      </div>
+    </footer>
+  </div>
+  <script src="../search-index.js"></script>
+  <script src="../../script.js"></script>
+</body>
+</html>

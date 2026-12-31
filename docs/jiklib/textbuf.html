@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>textbuf - Jik Documentation</title>
+  <meta property="og:site_name" content="Jik">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jik-lang.org/docs/jiklib/textbuf.html">
+  <meta property="og:title" content="textbuf - Jik Documentation">
+  <meta property="og:description" content="Growable buffer for validated UTF-8 text. See the Jik standard library reference for jik/textbuf.">
+  <meta property="og:image" content="https://jik-lang.org/assets/jik-social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jik Programming Language and the Jik logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="header-logo" href="../../index.html" aria-label="Jik home">
+          <img src="../../assets/jik-logo-mark.png" alt="">
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="site-navigation" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <nav id="site-navigation" class="site-nav" aria-label="Main navigation">
+          <a href="../../index.html">Home</a>
+          <a href="../../news.html">News</a>
+          <a href="../../install.html">Install</a>
+          <a href="../../playground.html">Playground</a>
+          <a href="../../examples.html">Examples</a>
+          <a href="../index.html">Docs</a>
+          <a href="../../packages.html">Packages</a>
+          <a href="https://github.com/jik-lang/jik">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="container docs-layout">
+        <aside class="docs-sidebar" aria-label="Documentation">
+          <h2>Documentation</h2>
+          <form class="docs-search" role="search">
+            <input class="docs-search-input" type="search" aria-label="Search documentation" placeholder="Search docs" autocomplete="off" data-docs-index="../search-index.js">
+            <div class="docs-search-results" aria-live="polite"></div>
+          </form>
+          <a href="../index.html">Jik Docs</a>
+          <a href="../cli.html">Jik CLI Reference</a>
+          <a href="../grammar.html">Jik Grammar Reference</a>
+          <a href="../known-issues.html">Known limitations</a>
+          <a href="../overview/20-standard-library.html">Jik Standard Library</a>
+          <a href="../overview.html">Jik Language Overview</a>
+          <a href="../development.html">Development notes and roadmap</a>
+          <a href="../overview/01-introduction.html">1. Introduction</a>
+          <a href="../overview/02-running-jik-code.html">2. Running Jik Code</a>
+          <a href="../overview/03-files-modules-and-imports.html">3. Files, Modules, and Imports</a>
+          <a href="../overview/04-basic-syntax-and-structure.html">4. Basic Syntax and Structure</a>
+          <a href="../overview/05-values-and-types.html">5. Values and Types</a>
+          <a href="../overview/06-variables-and-assignment.html">6. Variables and Assignment</a>
+          <a href="../overview/07-structs.html">7. Structs</a>
+          <a href="../overview/08-memory-management.html">8. Memory management in Jik</a>
+          <a href="../overview/09-enumerations.html">9. Enumerations</a>
+          <a href="../overview/10-options.html">10. Options</a>
+          <a href="../overview/11-variants.html">11. Variants</a>
+          <a href="../overview/12-strings.html">12. Strings</a>
+          <a href="../overview/13-vectors.html">13. Vectors</a>
+          <a href="../overview/14-dictionaries.html">14. Dictionaries</a>
+          <a href="../overview/15-tables.html">15. Tables</a>
+          <a href="../overview/16-control-flow.html">16. Control Flow</a>
+          <a href="../overview/17-error-handling.html">17. Error handling</a>
+          <a href="../overview/18-ffi-c-interop.html">18. Foreign Function Interface (C interop)</a>
+          <a href="../overview/19-builtins.html">19. Builtins</a>
+        </aside>
+        <details class="docs-mobile-nav">
+          <summary>Browse documentation</summary>
+          <nav aria-label="Documentation">
+          <form class="docs-search" role="search">
+            <input class="docs-search-input" type="search" aria-label="Search documentation" placeholder="Search docs" autocomplete="off" data-docs-index="../search-index.js">
+            <div class="docs-search-results" aria-live="polite"></div>
+          </form>
+            <a href="../index.html">Jik Docs</a>
+            <a href="../cli.html">Jik CLI Reference</a>
+            <a href="../grammar.html">Jik Grammar Reference</a>
+            <a href="../known-issues.html">Known limitations</a>
+            <a href="../overview/20-standard-library.html">Jik Standard Library</a>
+            <a href="../overview.html">Jik Language Overview</a>
+            <a href="../development.html">Development notes and roadmap</a>
+            <a href="../overview/01-introduction.html">1. Introduction</a>
+            <a href="../overview/02-running-jik-code.html">2. Running Jik Code</a>
+            <a href="../overview/03-files-modules-and-imports.html">3. Files, Modules, and Imports</a>
+            <a href="../overview/04-basic-syntax-and-structure.html">4. Basic Syntax and Structure</a>
+            <a href="../overview/05-values-and-types.html">5. Values and Types</a>
+            <a href="../overview/06-variables-and-assignment.html">6. Variables and Assignment</a>
+            <a href="../overview/07-structs.html">7. Structs</a>
+            <a href="../overview/08-memory-management.html">8. Memory management in Jik</a>
+            <a href="../overview/09-enumerations.html">9. Enumerations</a>
+            <a href="../overview/10-options.html">10. Options</a>
+            <a href="../overview/11-variants.html">11. Variants</a>
+            <a href="../overview/12-strings.html">12. Strings</a>
+            <a href="../overview/13-vectors.html">13. Vectors</a>
+            <a href="../overview/14-dictionaries.html">14. Dictionaries</a>
+            <a href="../overview/15-tables.html">15. Tables</a>
+            <a href="../overview/16-control-flow.html">16. Control Flow</a>
+            <a href="../overview/17-error-handling.html">17. Error handling</a>
+            <a href="../overview/18-ffi-c-interop.html">18. Foreign Function Interface (C interop)</a>
+            <a href="../overview/19-builtins.html">19. Builtins</a>
+          </nav>
+        </details>
+        <article class="docs-content">
+<h1 id="textbuf">textbuf</h1>
+<p>Growable buffer for validated UTF-8 text.</p>
+<p>Use <code>append_string</code> for Jik strings, <code>push</code> for individual code points and <code>append</code> for <a href="./utf8.html"><code>utf8::Text</code></a> values. Each operation copies its input into the buffer's region. If an operation fails, the contents and both counts stay unchanged.</p>
+<h2 id="types">Types</h2>
+<h3 id="textbuf-2"><code>TextBuf</code></h3>
+<p>Mutable UTF-8 text allocated in a <code>Region</code>. Both <code>textbuf::new()</code> and <code>textbuf::TextBuf{}</code> create an empty buffer. The buffer can hold up to 2,147,483,647 bytes, including zero bytes (U+0000).</p>
+<p>Treat the fields <code>_data</code> and <code>_count</code> as internal. Changing them can invalidate the text or its code point count.</p>
+<p>Use <a href="./bytes.html"><code>bytes::ByteBuf</code></a> for arbitrary bytes or input chunks that can split a UTF-8 sequence.</p>
+<p><strong>Example</strong></p>
+<pre><code class="language-jik">use &quot;jik/textbuf&quot;
+
+func main():
+    buf := textbuf::new()
+    must buf.append_string(&quot;beach &quot;)
+    must buf.push(127796)    // 🌴
+    println(buf.len())       // 7 code points
+    println(buf.size())      // 10 bytes
+
+    destination := buf.to_text()
+    buf.clear()
+    must buf.append_string(&quot;Off to the &quot;)
+    must buf.append(destination)
+    message := buf.to_text()
+    println(must message.to_string())    // Off to the beach 🌴
+end</code></pre>
+<h2 id="functions">Functions</h2>
+<h3 id="throws-append-buf-textbuf-foreign-text-utf8-text-void"><code>throws append(buf: TextBuf, foreign text: utf8::Text) -&gt; void</code></h3>
+<p>Append validated text, including any NUL characters.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>buf: TextBuf</code> - Destination buffer.</li>
+  <li><code>foreign text: utf8::Text</code> - Text to append.</li>
+</ol>
+<p><strong>Throws</strong></p>
+<ul>
+  <li>If the result would exceed the size limit.</li>
+</ul>
+<p><strong>Notes</strong></p>
+<ul>
+  <li>The buffer uses the existing code point count and skips validation.</li>
+</ul>
+<p>---</p>
+<h3 id="throws-append-string-buf-textbuf-foreign-s-string-void"><code>throws append_string(buf: TextBuf, foreign s: String) -&gt; void</code></h3>
+<p>Validate and append a complete UTF-8 string.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>buf: TextBuf</code> - Destination buffer.</li>
+  <li><code>foreign s: String</code> - String to validate and append.</li>
+</ol>
+<p><strong>Throws</strong></p>
+<ul>
+  <li>If <code>s</code> is malformed. The error reports the byte offset of the first invalid sequence within <code>s</code>.</li>
+  <li>If the result would exceed the size limit.</li>
+</ul>
+<p>---</p>
+<h3 id="clear-buf-textbuf-void"><code>clear(buf: TextBuf) -&gt; void</code></h3>
+<p>Empty the buffer and reset both counts to zero.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>buf: TextBuf</code> - Buffer to clear.</li>
+</ol>
+<p><strong>Notes</strong></p>
+<ul>
+  <li>The buffer retains its capacity for reuse. Clearing it does not reclaim region storage.</li>
+</ul>
+<p>---</p>
+<h3 id="from-text-foreign-text-utf8-text-r-region-textbuf"><code>from_text(foreign text: utf8::Text, r: Region) -&gt; TextBuf</code></h3>
+<p>Create a buffer from existing text.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>foreign text: utf8::Text</code> - Initial content.</li>
+  <li><code>r: Region</code> - Allocation region for the buffer.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>A new <code>TextBuf</code> containing an independent copy of <code>text</code>.</li>
+</ul>
+<p>---</p>
+<h3 id="len-buf-textbuf-int"><code>len(buf: TextBuf) -&gt; int</code></h3>
+<p>Count the code points in the buffer.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>buf: TextBuf</code> - Source buffer.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>The number of Unicode code points.</li>
+</ul>
+<p><strong>Notes</strong></p>
+<ul>
+  <li>The buffer stores this count, so lookup takes constant time.</li>
+  <li>A letter and a combining accent count as two code points.</li>
+</ul>
+<p>---</p>
+<h3 id="new-r-region-textbuf"><code>new(r: Region) -&gt; TextBuf</code></h3>
+<p>Create an empty text buffer.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>r: Region</code> - Allocation region for the buffer. Omit it for a local buffer.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>An empty <code>TextBuf</code>.</li>
+</ul>
+<p>---</p>
+<h3 id="throws-push-buf-textbuf-value-int-void"><code>throws push(buf: TextBuf, value: int) -&gt; void</code></h3>
+<p>Encode and append one Unicode scalar value as one to four UTF-8 bytes.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>buf: TextBuf</code> - Destination buffer.</li>
+  <li><code>value: int</code> - Numeric code point. A value of <code>0</code> appends U+0000 (NUL).</li>
+</ol>
+<p><strong>Throws</strong></p>
+<ul>
+  <li>If <code>value</code> is negative, exceeds 1,114,111, or falls in the surrogate range from 55,296 through 57,343.</li>
+  <li>If the result would exceed the size limit.</li>
+</ul>
+<p>---</p>
+<h3 id="size-buf-textbuf-int"><code>size(buf: TextBuf) -&gt; int</code></h3>
+<p>Measure the size of the UTF-8 encoding.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>buf: TextBuf</code> - Source buffer.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>The number of bytes in the buffer.</li>
+</ul>
+<p><strong>Notes</strong></p>
+<ul>
+  <li>The buffer stores this count, so lookup takes constant time.</li>
+</ul>
+<p>---</p>
+<h3 id="to-text-foreign-buf-textbuf-r-region-utf8-text"><code>to_text(foreign buf: TextBuf, r: Region) -&gt; utf8::Text</code></h3>
+<p>Copy the buffer contents into immutable text without revalidating the bytes.</p>
+<p><strong>Parameters</strong></p>
+<ol>
+  <li><code>foreign buf: TextBuf</code> - Source buffer.</li>
+  <li><code>r: Region</code> - Allocation region for the result.</li>
+</ol>
+<p><strong>Returns</strong></p>
+<ul>
+  <li>A new <code>utf8::Text</code> containing all code points in the buffer.</li>
+</ul>
+<p><strong>Notes</strong></p>
+<ul>
+  <li>The buffer stays unchanged. You can clear or reuse it without affecting the returned text.</li>
+  <li>If the text contains NUL, <code>text.to_string()</code> throws. Use <code>text.to_bytes()</code> to preserve all bytes.</li>
+</ul>
+
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>&copy; 2026 Radovan Horvat. Jik is MIT licensed.</span>
+        <span>
+          Contact: <a href="mailto:contact@jik-lang.org">contact@jik-lang.org</a>
+          &middot;
+          <a href="https://discord.gg/cnA8X5yKeA">Discord</a>
+          &middot;
+          <a href="https://github.com/jik-lang/jik/issues">Report an issue</a>
+        </span>
+        <iframe src="https://github.com/sponsors/radovanhorvat/button" title="Sponsor radovanhorvat" height="32" width="114" style="border: 0; border-radius: 6px;"></iframe>
+      </div>
+    </footer>
+  </div>
+  <script src="../search-index.js"></script>
+  <script src="../../script.js"></script>
+</body>
+</html>

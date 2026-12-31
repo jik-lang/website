@@ -134,7 +134,7 @@
 </ol>
 <p>---</p>
 <h3 id="append-char-buf-strbuf-ch-char-void"><code>append_char(buf: StrBuf, ch: char) -&gt; void</code></h3>
-<p>Append a single byte to the end of the buffer.</p>
+<p>Append a single nonzero byte to the end of the buffer. Appending <code>'\0'</code> stops the program with a runtime error. Use <code>bytes::ByteBuf</code> for data that can contain zero bytes.</p>
 <p><strong>Parameters</strong></p>
 <ol>
   <li><code>buf: StrBuf</code> - Buffer.</li>

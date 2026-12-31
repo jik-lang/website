@@ -70,7 +70,11 @@ it includes the header in the displayed, copied, and downloaded C output.
 Local builds currently support Windows x64 and Linux x64, with Node 22+, Python,
 `tar`, and an installed and activated Emscripten SDK.
 
-Set `EMSDK` and optionally `EMSDK_PYTHON`, or put local tool locations in the ignored
+Run `npm run update` directly. Both update commands look for an activated SDK in
+`~/emsdk`, then in `../emsdk`, `../../emsdk`, and `../../emsdk/emsdk` relative to the
+website repository. You can skip running `emsdk_env` in each new terminal.
+
+To override detection, set `EMSDK` and optionally `EMSDK_PYTHON`, or put local tool locations in the ignored
 `.cache/playground/config.json`:
 
 ```json

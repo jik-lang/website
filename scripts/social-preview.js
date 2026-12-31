@@ -9,7 +9,7 @@ const socialTitles = {
 function withSocialPreview(html, pagePath) {
   const pathname = pagePath.replaceAll("\\", "/");
   const url = new URL(pathname === "index.html" ? "/" : pathname, "https://jik-lang.org/");
-  const heading = /^([ \t]*)<title>(.*?)<\/title>/m;
+  const heading = /^([ \t]*)<title>(.*?)<\/title>(\r?\n)?/m;
   const [, indent, pageTitle] = html.match(heading);
   const title = socialTitles[pathname] || pageTitle;
   const intro = html.match(/<article class="docs-content">[\s\S]*?<p>(?!<a )([\s\S]*?)<\/p>/)?.[1];
@@ -41,8 +41,10 @@ function withSocialPreview(html, pagePath) {
     '<meta name="twitter:card" content="summary_large_image">',
   ];
   const clean = html.replace(/^[ \t]*<meta (?:property="og:|name="twitter:card")[^\r\n]*>\r?\n/gm, "");
-  const separator = (html.includes("\r\n") ? "\r\n" : "\n") + indent;
-  return clean.replace(heading, (line) => [line, ...tags].join(separator));
+  // Generated pages can include CRLF partials inside an LF template.
+  const newline = clean.match(/\r?\n/)?.[0] || "\n";
+  return clean.replace(heading, (line, _, __, ending) =>
+    [line.trimEnd(), ...tags].join(newline + indent) + (ending ? newline : ""));
 }
 
 module.exports = { withSocialPreview };

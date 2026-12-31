@@ -123,10 +123,11 @@ empty: String       // defaults to &quot;&quot;
 name = &quot;Bob&quot;        // assigns a new string
 // name[0] = 'R'    // compile error</code></pre>
 <p>Strings are immutable. You can assign another string to a variable, but you cannot change individual bytes in a string.</p>
-<p>Ordinary string literals support <code>\n</code>, <code>\t</code>, <code>\r</code>, <code>\xNN</code>, <code>\\</code>, <code>\'</code> and <code>\&quot;</code>. Jik strings are NUL-terminated, so ordinary literals cannot contain <code>\0</code>. Use triple quotes for multiline text.</p>
+<p>Ordinary string literals support <code>\n</code>, <code>\t</code>, <code>\r</code>, <code>\xNN</code>, <code>\\</code>, <code>\'</code> and <code>\&quot;</code>. Use triple quotes for multiline text.</p>
 <pre><code class="language-jik">lines := &quot;first\nsecond&quot;
 multiline := &quot;&quot;&quot;first
 second&quot;&quot;&quot;</code></pre>
+<p>A <code>String</code> cannot contain a zero byte (NUL). The compiler rejects <code>\0</code> and <code>\x00</code> in ordinary string literals. The character <code>'\0'</code> is valid, but converting it with <code>string::from_char</code>, printing it (even inside a collection), or appending it with <code>strbuf::append_char</code> stops the program with a runtime error. Use <a href="../jiklib/bytes.html"><code>bytes::ByteBuf</code></a> to build data that may contain zero bytes.</p>
 <h3 id="12-2-basic-string-operations">12.2 Basic string operations</h3>
 <p>Use <code>len</code> to count bytes, <code>[]</code> to read a byte as a <code>char</code>, and <code>concat</code> to join strings. Indices start at zero. The operators <code>==</code> and <code>!=</code> compare string contents.</p>
 <pre><code class="language-jik">s := &quot;Hello&quot;
@@ -134,7 +135,7 @@ println(len(s))        // 5
 println(s[0])          // H
 println(s == &quot;Hello&quot;)  // true
 message := concat(s, &quot;, world!&quot;)</code></pre>
-<p><strong>UTF-8 limitation.</strong> Save source files as UTF-8. Jik counts, indexes and iterates over bytes. For ASCII text, each byte is a complete character. If <code>s</code> starts with <code>ć</code>, <code>s[0]</code> gives only the first of its two bytes. That byte alone is invalid UTF-8.</p>
+<p><strong>UTF-8 limitation.</strong> Save source files as UTF-8. Jik counts, indexes and iterates over bytes. For ASCII text, each byte is a complete character. If <code>s</code> starts with <code>ć</code>, <code>s[0]</code> gives only the first of its two bytes. That byte alone is invalid UTF-8. Use <a href="../jiklib/utf8.html"><code>jik/utf8</code></a> to validate a string, count Unicode code points, or slice text without splitting a code point. Use <a href="../jiklib/textbuf.html"><code>jik/textbuf</code></a> to build validated text one piece at a time.</p>
 <h3 id="12-3-slicing-strings">12.3 Slicing strings</h3>
 <p>The slice <code>s[start:stop]</code> copies bytes from <code>start</code> up to but excluding <code>stop</code>. Slicing can split a UTF-8 character even when both offsets are in bounds.</p>
 <pre><code class="language-jik">s := &quot;Hello, world!&quot;

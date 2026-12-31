@@ -62,11 +62,22 @@ function validateCompiler(createCompiler, cases) {
     }
   })();
 }
+function findSdk(project, home, configured) {
+  const candidates = configured ? [configured] : [
+    path.join(home, 'emsdk'),
+    path.resolve(project, '../emsdk'),
+    path.resolve(project, '../../emsdk'),
+    path.resolve(project, '../../emsdk/emsdk')
+  ];
+  const sdk = candidates.find(dir => fs.existsSync(path.join(dir, '.emscripten')) &&
+    fs.existsSync(path.join(dir, 'upstream/emscripten/emcc.py')));
+  if (!sdk) throw new Error('Cannot find an activated Emscripten SDK. Set EMSDK or configure .cache/playground/config.json. See README.md.');
+  return sdk;
+}
 async function main() {
   const configPath = path.join(root, '.cache/playground/config.json');
   const local = fs.existsSync(configPath) ? JSON.parse(fs.readFileSync(configPath, 'utf8')) : {};
-  const sdk = process.env.EMSDK || local.emsdk;
-  if (!sdk || !fs.existsSync(path.join(sdk, '.emscripten'))) throw new Error('Set EMSDK to an installed and activated Emscripten SDK directory. See README.md.');
+  const sdk = findSdk(root, require('node:os').homedir(), process.env.EMSDK || local.emsdk);
   if (!['win32', 'linux'].includes(process.platform) || process.arch !== 'x64') throw new Error('Release compiler downloads currently support Windows x64 and Linux x64 build hosts.');
   const releases = await request(`${api}/releases`, true);
   const release = selectRelease(releases, arg('--release'));
@@ -133,4 +144,4 @@ async function main() {
   console.log(`Playground updated to ${release.tag_name}; compiler checks passed.`);
 }
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
-module.exports = { selectRelease, validateCompiler, writeCatalog };
+module.exports = { findSdk, selectRelease, validateCompiler, writeCatalog };

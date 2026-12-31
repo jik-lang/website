@@ -155,7 +155,7 @@
 </ul>
 <p>---</p>
 <h3 id="from-char-value-char-region-region-string"><code>from_char(value: char, region: Region) -&gt; String</code></h3>
-<p>Convert a character to a string.</p>
+<p>Convert a nonzero character to a string. Converting <code>'\0'</code> stops the program with a runtime error. Use <code>bytes::ByteBuf</code> for data that can contain zero bytes.</p>
 <p><strong>Parameters</strong></p>
 <ol>
   <li><code>value: char</code> - Character value.</li>

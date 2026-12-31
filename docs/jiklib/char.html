@@ -8,7 +8,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jik-lang.org/docs/jiklib/char.html">
   <meta property="og:title" content="char - Jik Documentation">
-  <meta property="og:description" content="Wrapper library for functions operating on single-byte character values. See the Jik standard library reference for jik/char.">
+  <meta property="og:description" content="Conversions and character operations on single-byte values. See the Jik standard library reference for jik/char.">
   <meta property="og:image" content="https://jik-lang.org/assets/jik-social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -113,11 +113,21 @@
         </details>
         <article class="docs-content">
 <h1 id="char">char</h1>
-<p>Wrapper library for functions operating on single-byte character values.</p>
-<p>These functions are byte-oriented wrappers around the host C library. They are not Unicode-aware character classification or case-mapping operations.</p>
+<p>Conversions and character operations on single-byte values.</p>
+<p>Classification and case mapping use the host C library. For Unicode code points in UTF-8 text, use <a href="./utf8.html">jik/utf8</a>.</p>
 <h2 id="types">Types</h2>
 <p>_None._</p>
 <h2 id="functions">Functions</h2>
+<h3 id="to-int-ch-char-int"><code>to_int(ch: char) -&gt; int</code></h3>
+<p>Return the unsigned byte value of <code>ch</code>, from 0 through 255. For example, <code>char::to_int('A')</code> returns 65 and <code>char::to_int('\xff')</code> returns 255.</p>
+<p>---</p>
+<h3 id="throws-from-int-value-int-char"><code>throws from_int(value: int) -&gt; char</code></h3>
+<p>Convert a byte value to a character. All values from 0 through 255 round-trip through <code>to_int</code>, including zero (<code>'\0'</code>).</p>
+<p><strong>Throws</strong></p>
+<ul>
+  <li>If <code>value</code> is negative or greater than 255.</li>
+</ul>
+<p>---</p>
 <h3 id="isalnum-ch-char-bool"><code>isalnum(ch: char) -&gt; bool</code></h3>
 <p>Wrapper around isalnum.</p>
 <p><strong>Parameters</strong></p>
